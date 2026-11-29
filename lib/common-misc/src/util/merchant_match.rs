@@ -30,3 +30,7 @@ pub fn batch_ensure_merchant_match(
 
     Ok(())
 }
+
+pub fn is_super_admin(operator_context: &OperatorContext) -> bool {
+    operator_context.operator_type == OperatorType::Admin && operator_context.merchant_id == *SYS_ID
+}
