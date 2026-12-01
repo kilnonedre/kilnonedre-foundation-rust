@@ -32,10 +32,17 @@ pub use model::{
     response_t::{ListResp, ResponseT},
 };
 pub use r#enum::{
-    approval_action_status::ApprovalActionStatus, approval_status::ApprovalStatus,
-    approval_status::*, assignee_type::AssigneeType, audit_status::AuditStatus, entity_status::*,
-    gender_type::*, instance_status::InstanceStatus, map_provider::*, operator_type::*,
-    order_type::*, task_action::TaskAction, task_status::TaskStatus,
+    approval_action_status::ApprovalActionStatus,
+    approval_status::ApprovalStatus,
+    approval_status::*,
+    assignee_type::AssigneeType,
+    audit_status::AuditStatus,
+    entity_status::*,
+    gender_type::*,
+    map_provider::*,
+    operator_type::*,
+    order_type::*,
+    workflow_enum::{instance_status::InstanceStatus, task_action::*, task_status::TaskStatus},
 };
 pub use snapshot::{
     common_snap::CommonSnap,

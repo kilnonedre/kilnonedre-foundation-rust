@@ -10,20 +10,20 @@ use crate::workflow::{
     WorkflowProcessServiceStartRequest, WorkflowProcessServiceStartResponse,
 };
 
-static GLOBAL_CLIENT: Lazy<Mutex<Option<WorkflowProcessGrpcClient>>> =
+static GLOBAL_CLIENT: Lazy<Mutex<Option<GrpcWorkflowProcessClient>>> =
     Lazy::new(|| Mutex::new(None));
 
 #[derive(Debug)]
-pub struct WorkflowProcessGrpcClient {
+pub struct GrpcWorkflowProcessClient {
     inner: WorkflowProcessServiceClient<Channel>,
 }
 
-impl WorkflowProcessGrpcClient {
+impl GrpcWorkflowProcessClient {
     pub async fn init(addr: &str) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         let mut lock = GLOBAL_CLIENT.lock().await;
         if lock.is_none() {
             let client = WorkflowProcessServiceClient::connect(addr.to_string()).await?;
-            *lock = Some(WorkflowProcessGrpcClient { inner: client });
+            *lock = Some(GrpcWorkflowProcessClient { inner: client });
         }
         Ok(())
     }

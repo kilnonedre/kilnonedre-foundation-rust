@@ -1,4 +1,4 @@
-use kilnonedre_common_grpc::WorkflowProcessGrpcClient;
+use kilnonedre_common_grpc::GrpcWorkflowProcessClient;
 
 use crate::{
     env::{grpc_host::GRPC_WORKFLOW_HOST, grpc_port::GRPC_WORKFLOW_PORT},
@@ -10,7 +10,7 @@ pub fn spawn_workflow_process_grpc_reconnect() {
         "WorkflowProcess",
         format!("{}:{}", *GRPC_WORKFLOW_HOST, *GRPC_WORKFLOW_PORT),
         |addr| async move {
-            WorkflowProcessGrpcClient::init(&addr)
+            GrpcWorkflowProcessClient::init(&addr)
                 .await
                 .map_err(|e| e.into())
         },
