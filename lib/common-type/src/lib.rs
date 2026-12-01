@@ -6,7 +6,7 @@ mod snapshot;
 mod util;
 
 pub use mapper::{
-    crm_snap_mapper::{account_snap_mapper, merchant_snap_mapper},
+    crm_snap_mapper::{account_role_snap_mapper, account_snap_mapper, merchant_snap_mapper},
     geo_snap_mapper::location_snap_mapper,
     to_common_audit_resp::{to_common_audit_base_resp, to_common_audit_resp},
     to_common_record_resp::{to_common_base_record_resp, to_common_record_resp},
@@ -20,6 +20,9 @@ pub use model::{
     common_resp::{CommonBaseResp, CommonResp},
     crm_model::{
         account_model::{CrmAccountModel, CrmAggregateAccountModel, CrmCompositeAccountModel},
+        account_role_model::{
+            CrmAccountRoleModel, CrmAggregateAccountRoleModel, CrmCompositeAccountRoleModel,
+        },
         merchant_model::{CrmAggregateMerchantModel, CrmCompositeMerchantModel, CrmMerchantModel},
         role_model::{CrmAggregateRoleModel, CrmCompositeRoleModel, CrmRoleModel},
     },
@@ -46,7 +49,10 @@ pub use r#enum::{
 };
 pub use snapshot::{
     common_snap::CommonSnap,
-    crm_snap::{account_snap::CrmAccountSnap, merchant_snap::CrmMerchantSnap},
+    crm_snap::{
+        account_role_snap::CrmAccountRoleSnap, account_snap::CrmAccountSnap,
+        merchant_snap::CrmMerchantSnap,
+    },
     geo_snap::location_snap::GeoLocationSnap,
 };
 pub use util::{

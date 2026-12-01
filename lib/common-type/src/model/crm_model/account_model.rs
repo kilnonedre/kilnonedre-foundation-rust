@@ -2,7 +2,10 @@ use sea_orm::prelude::Uuid;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use crate::{CrmAggregateMerchantModel, CrmCompositeMerchantModel};
+use crate::{
+    CrmAccountRoleModel, CrmAggregateAccountRoleModel, CrmAggregateMerchantModel,
+    CrmCompositeAccountRoleModel, CrmCompositeMerchantModel,
+};
 
 #[derive(Serialize, ToSchema, Clone, Default, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -38,6 +41,9 @@ pub struct CrmAccountModel {
     /// 头像 ID
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
     pub avatar_id: Option<Uuid>,
+
+    // 角色
+    pub roles: Vec<CrmAccountRoleModel>,
 }
 
 #[derive(Serialize, ToSchema, Clone, Default, Debug, Deserialize)]
@@ -73,6 +79,9 @@ pub struct CrmCompositeAccountModel {
     /// 头像 ID
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
     pub avatar_id: Option<Uuid>,
+
+    // 角色
+    pub roles: Vec<CrmCompositeAccountRoleModel>,
 }
 
 #[derive(Serialize, ToSchema, Clone, Default, Debug, Deserialize)]
@@ -108,4 +117,7 @@ pub struct CrmAggregateAccountModel {
     /// 头像 ID
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
     pub avatar_id: Option<Uuid>,
+
+    // 角色
+    pub roles: Vec<CrmAggregateAccountRoleModel>,
 }

@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use kilnonedre_common_grpc::{
     crm::{
-        GrpcCrmAccountServiceAccountResponse, GrpcCrmAccountServiceBatchReadRequest,
+        GrpcCrmAccountResponse, GrpcCrmAccountServiceBatchReadRequest,
         GrpcCrmAccountServiceOperatorIdentity, GrpcCrmAccountServiceReadRequest,
     },
     GrpcCrmAccountClient,
@@ -22,9 +22,7 @@ use kilnonedre_common_web::{
 
 use crate::{mapper::crm_mapper::account_mapper, merchant_remote};
 
-fn load_dependencies(
-    models: &Vec<GrpcCrmAccountServiceAccountResponse>,
-) -> Result<HashSet<Uuid>, ApiError> {
+fn load_dependencies(models: &Vec<GrpcCrmAccountResponse>) -> Result<HashSet<Uuid>, ApiError> {
     let mut merchant_id_set = HashSet::new();
     for model in models {
         let merchant_id = svc_parse_uuid(&model.merchant_id)?;
@@ -35,7 +33,7 @@ fn load_dependencies(
 
 async fn read(
     payload: GrpcCrmAccountServiceOperatorIdentity,
-) -> Result<GrpcCrmAccountServiceAccountResponse, ApiError> {
+) -> Result<GrpcCrmAccountResponse, ApiError> {
     let resp = GrpcCrmAccountClient::read(GrpcCrmAccountServiceReadRequest {
         item: Some(payload),
     })
@@ -51,7 +49,7 @@ async fn read(
 
 async fn batch_read(
     profile_payload_set: HashSet<GrpcCrmAccountServiceOperatorIdentity>,
-) -> Result<Vec<GrpcCrmAccountServiceAccountResponse>, ApiError> {
+) -> Result<Vec<GrpcCrmAccountResponse>, ApiError> {
     let items = set_to_vec(profile_payload_set);
 
     let resp = GrpcCrmAccountClient::batch_read(GrpcCrmAccountServiceBatchReadRequest { items })

@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::CommonSnap;
+use crate::{CommonSnap, CrmAccountRoleSnap};
 
 /// 账户快照
 #[derive(Serialize, ToSchema, Clone, Deserialize, Debug)]
@@ -35,4 +35,7 @@ pub struct CrmAccountSnap {
     /// 头像 ID
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
     pub avatar_id: Option<Uuid>,
+
+    // 角色
+    pub roles: Vec<CrmAccountRoleSnap>,
 }

@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package crm.v1;
+
+// 账号信息
+message GrpcCrmAccountRoleResponse {
+  // 账号 ID
+  string id = 1;
+
+  // 租户 ID
+  string merchant_id = 2;
+
+  // 名称
+  string name = 3;
+
+  // 标识
+  string code = 4;
+}

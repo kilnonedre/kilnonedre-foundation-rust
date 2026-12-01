@@ -3,6 +3,7 @@ syntax = "proto3";
 package crm.v1;
 
 import "common/v1/common.proto";
+import "crm/v1/account_role.proto";
 
 service GrpcCrmAccountService {
   rpc Read(GrpcCrmAccountServiceReadRequest) returns (GrpcCrmAccountServiceReadResponse);
@@ -17,7 +18,7 @@ message GrpcCrmAccountServiceReadRequest {
 
 // 查询响应
 message GrpcCrmAccountServiceReadResponse {
-  GrpcCrmAccountServiceAccountResponse account = 1;
+  GrpcCrmAccountResponse account = 1;
 }
 
 // 批量查询账号请求
@@ -38,11 +39,11 @@ message GrpcCrmAccountServiceOperatorIdentity {
 // 批量查询账号响应
 message GrpcCrmAccountServiceBatchReadResponse {
   // 账号列表
-  repeated GrpcCrmAccountServiceAccountResponse accounts = 1;
+  repeated GrpcCrmAccountResponse accounts = 1;
 }
 
 // 账号信息
-message GrpcCrmAccountServiceAccountResponse {
+message GrpcCrmAccountResponse {
   // 账号 ID
   string id = 1;
 
@@ -66,4 +67,6 @@ message GrpcCrmAccountServiceAccountResponse {
 
   // 头像
   optional string avatar_id = 8;
+
+  repeated GrpcCrmAccountRoleResponse roles = 9;
 }
