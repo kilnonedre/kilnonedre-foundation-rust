@@ -1,72 +1,75 @@
-use std::{collections::HashMap, hash::Hash};
+use std::collections::HashMap;
 
-pub fn collect_hash_map<T, K, V, F>(values: &Vec<T>, mapper: F) -> HashMap<K, V>
+pub fn collect_hash_map<K, V, R, F>(values: &HashMap<K, V>, mapper: F) -> Vec<R>
 where
-    T: Clone,
-    K: Eq + Hash,
-    F: Fn(T) -> (K, V),
+    K: Clone,
+    V: Clone,
+    F: Fn(K, V) -> R,
 {
-    values.iter().cloned().map(mapper).collect()
+    values
+        .iter()
+        .map(|(k, v)| mapper(k.clone(), v.clone()))
+        .collect()
 }
 
-pub fn try_collect_hash_map<T, K, V, E, F>(values: &Vec<T>, mapper: F) -> Result<HashMap<K, V>, E>
+pub fn try_collect_hash_map<K, V, R, E, F>(values: &HashMap<K, V>, mapper: F) -> Result<Vec<R>, E>
 where
-    T: Clone,
-    K: Eq + Hash,
-    F: Fn(T) -> Result<(K, V), E>,
+    K: Clone,
+    V: Clone,
+    F: Fn(K, V) -> Result<R, E>,
 {
-    values.iter().cloned().map(mapper).collect()
+    values
+        .iter()
+        .map(|(k, v)| mapper(k.clone(), v.clone()))
+        .collect()
 }
 
-pub fn collect_hash_map_opt<T, K, V, F>(values: &Option<Vec<T>>, mapper: F) -> Option<HashMap<K, V>>
+pub fn collect_hash_map_opt<K, V, R, F>(values: &Option<HashMap<K, V>>, mapper: F) -> Option<Vec<R>>
 where
-    T: Clone,
-    K: Eq + Hash,
-    F: Fn(T) -> (K, V),
+    K: Clone,
+    V: Clone,
+    F: Fn(K, V) -> R,
 {
     values
         .as_ref()
-        .map(|values| values.iter().cloned().map(mapper).collect())
+        .map(|values| collect_hash_map(values, mapper))
 }
 
-pub fn try_collect_hash_map_opt<T, K, V, E, F>(
-    values: &Option<Vec<T>>,
+pub fn try_collect_hash_map_opt<K, V, R, E, F>(
+    values: &Option<HashMap<K, V>>,
     mapper: F,
-) -> Result<Option<HashMap<K, V>>, E>
+) -> Result<Option<Vec<R>>, E>
 where
-    T: Clone,
-    K: Eq + Hash,
-    F: Fn(T) -> Result<(K, V), E>,
+    K: Clone,
+    V: Clone,
+    F: Fn(K, V) -> Result<R, E>,
 {
     values
         .as_ref()
-        .map(|values| values.iter().cloned().map(mapper).collect())
+        .map(|values| try_collect_hash_map(values, mapper))
         .transpose()
 }
 
-pub fn collect_hash_map_opt_default<T, K, V, F>(values: &Option<Vec<T>>, mapper: F) -> HashMap<K, V>
+pub fn collect_hash_map_opt_default<K, V, R, F>(values: &Option<HashMap<K, V>>, mapper: F) -> Vec<R>
 where
-    T: Clone,
-    K: Eq + Hash,
-    F: Fn(T) -> (K, V),
+    K: Clone,
+    V: Clone,
+    F: Fn(K, V) -> R,
 {
-    values
-        .as_ref()
-        .map(|values| values.iter().cloned().map(mapper).collect())
-        .unwrap_or_default()
+    collect_hash_map_opt(values, mapper).unwrap_or_default()
 }
 
-pub fn try_collect_hash_map_opt_default<T, K, V, E, F>(
-    values: &Option<Vec<T>>,
+pub fn try_collect_hash_map_opt_default<K, V, R, E, F>(
+    values: &Option<HashMap<K, V>>,
     mapper: F,
-) -> Result<HashMap<K, V>, E>
+) -> Result<Vec<R>, E>
 where
-    T: Clone,
-    K: Eq + Hash,
-    F: Fn(T) -> Result<(K, V), E>,
+    K: Clone,
+    V: Clone,
+    F: Fn(K, V) -> Result<R, E>,
 {
     match values {
-        Some(values) => values.iter().cloned().map(mapper).collect(),
-        None => Ok(HashMap::new()),
+        Some(values) => try_collect_hash_map(values, mapper),
+        None => Ok(Vec::new()),
     }
 }
