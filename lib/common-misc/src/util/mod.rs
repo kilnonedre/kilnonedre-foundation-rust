@@ -3,6 +3,7 @@ pub mod bool_to_decimal;
 pub mod collect_hash_map;
 pub mod collect_ids;
 pub mod collect_map;
+pub mod collect_nested_hash_map_keys;
 pub mod diff_audit;
 pub mod excel;
 pub mod fetch_page;
