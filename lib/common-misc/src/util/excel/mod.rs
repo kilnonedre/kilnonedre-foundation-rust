@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
-use rust_xlsxwriter::{Format, Worksheet, XlsxError};
+use kilnonedre_common_web::{util::error::svc_err_internal, ApiError};
+use rust_xlsxwriter::{Format, Worksheet};
 
 use self::style::{
     cell_format, header_format, label_format, merged_cell_format, outline_format, spacer_format,
@@ -41,9 +42,11 @@ impl<'a> ExcelWriter<'a> {
     }
 
     // 设置多个列宽
-    pub fn set_column_widths(&mut self, widths: &[f64]) -> Result<(), XlsxError> {
+    pub fn set_column_widths(&mut self, widths: &[f64]) -> Result<(), ApiError> {
         for (index, width) in widths.iter().enumerate() {
-            self.worksheet.set_column_width(index as u16, *width)?;
+            self.worksheet
+                .set_column_width(index as u16, *width)
+                .map_err(|err| svc_err_internal(err, "设置 Excel 列宽失败"))?;
         }
 
         Ok(())
@@ -63,8 +66,10 @@ impl<'a> ExcelWriter<'a> {
         col: u16,
         value: &str,
         format: &Format,
-    ) -> Result<(), XlsxError> {
-        self.worksheet.write_with_format(row, col, value, format)?;
+    ) -> Result<(), ApiError> {
+        self.worksheet
+            .write_with_format(row, col, value, format)
+            .map_err(|err| svc_err_internal(err, "写入 Excel 单元格失败"))?;
 
         self.record_format(row, col, format);
 
@@ -72,8 +77,10 @@ impl<'a> ExcelWriter<'a> {
     }
 
     // 写入空白单元格
-    fn write_blank(&mut self, row: u32, col: u16, format: &Format) -> Result<(), XlsxError> {
-        self.worksheet.write_blank(row, col, format)?;
+    fn write_blank(&mut self, row: u32, col: u16, format: &Format) -> Result<(), ApiError> {
+        self.worksheet
+            .write_blank(row, col, format)
+            .map_err(|err| svc_err_internal(err, "写入 Excel 空白单元格失败"))?;
 
         self.record_format(row, col, format);
 
@@ -88,20 +95,23 @@ impl<'a> ExcelWriter<'a> {
         end_col: u16,
         value: &str,
         format: &Format,
-    ) -> Result<(), XlsxError> {
+    ) -> Result<(), ApiError> {
         if start_col == end_col {
             return self.write_cell(row, start_col, value, format);
         }
 
         self.worksheet
-            .merge_range(row, start_col, row, end_col, value, format)?;
+            .merge_range(row, start_col, row, end_col, value, format)
+            .map_err(|err| svc_err_internal(err, "合并 Excel 单元格失败"))?;
 
         // 合并区域保留上下边框，
         // 移除内部左右边框
         for col in start_col..=end_col {
             let cell_format = merged_cell_format(format.clone(), col == start_col, col == end_col);
 
-            self.worksheet.set_cell_format(row, col, &cell_format)?;
+            self.worksheet
+                .set_cell_format(row, col, &cell_format)
+                .map_err(|err| svc_err_internal(err, "设置 Excel 合并单元格样式失败"))?;
 
             self.record_format(row, col, &cell_format);
         }
@@ -110,8 +120,10 @@ impl<'a> ExcelWriter<'a> {
     }
 
     // 写入标题
-    pub fn write_title(&mut self, title: &str) -> Result<(), XlsxError> {
-        self.worksheet.set_row_height(0, TITLE_ROW_HEIGHT)?;
+    pub fn write_title(&mut self, title: &str) -> Result<(), ApiError> {
+        self.worksheet
+            .set_row_height(0, TITLE_ROW_HEIGHT)
+            .map_err(|err| svc_err_internal(err, "设置 Excel 标题行高失败"))?;
 
         self.write_merged(0, 0, self.last_col, title, &title_format())?;
 
@@ -127,8 +139,10 @@ impl<'a> ExcelWriter<'a> {
         value_end_col: u16,
         label: &str,
         value: &str,
-    ) -> Result<(), XlsxError> {
-        self.worksheet.set_row_height(row, INFO_ROW_HEIGHT)?;
+    ) -> Result<(), ApiError> {
+        self.worksheet
+            .set_row_height(row, INFO_ROW_HEIGHT)
+            .map_err(|err| svc_err_internal(err, "设置 Excel 单据信息行高失败"))?;
 
         self.write_cell(row, label_col, label, &label_format())?;
 
@@ -138,8 +152,10 @@ impl<'a> ExcelWriter<'a> {
     }
 
     // 写入空白分隔行
-    pub fn write_spacer(&mut self, row: u32) -> Result<(), XlsxError> {
-        self.worksheet.set_row_height(row, SPACER_ROW_HEIGHT)?;
+    pub fn write_spacer(&mut self, row: u32) -> Result<(), ApiError> {
+        self.worksheet
+            .set_row_height(row, SPACER_ROW_HEIGHT)
+            .map_err(|err| svc_err_internal(err, "设置 Excel 空白分隔行行高失败"))?;
 
         self.write_merged(row, 0, self.last_col, "", &spacer_format())?;
 
@@ -147,8 +163,10 @@ impl<'a> ExcelWriter<'a> {
     }
 
     // 写入表头
-    pub fn write_header(&mut self, row: u32, headers: &[&str]) -> Result<(), XlsxError> {
-        self.worksheet.set_row_height(row, HEADER_ROW_HEIGHT)?;
+    pub fn write_header(&mut self, row: u32, headers: &[&str]) -> Result<(), ApiError> {
+        self.worksheet
+            .set_row_height(row, HEADER_ROW_HEIGHT)
+            .map_err(|err| svc_err_internal(err, "设置 Excel 表头行高失败"))?;
 
         let format = header_format();
 
@@ -167,13 +185,10 @@ impl<'a> ExcelWriter<'a> {
     }
 
     // 写入明细行
-    pub fn write_row(
-        &mut self,
-        row: u32,
-        index: usize,
-        values: &[String],
-    ) -> Result<(), XlsxError> {
-        self.worksheet.set_row_height(row, CELL_ROW_HEIGHT)?;
+    pub fn write_row(&mut self, row: u32, index: usize, values: &[String]) -> Result<(), ApiError> {
+        self.worksheet
+            .set_row_height(row, CELL_ROW_HEIGHT)
+            .map_err(|err| svc_err_internal(err, "设置 Excel 明细行行高失败"))?;
 
         let format = cell_format(index % 2 != 0);
 
@@ -192,7 +207,7 @@ impl<'a> ExcelWriter<'a> {
     }
 
     // 补齐单据范围内未写入的单元格
-    fn fill_blank_cells(&mut self) -> Result<(), XlsxError> {
+    fn fill_blank_cells(&mut self) -> Result<(), ApiError> {
         let format = cell_format(false);
 
         for row in 0..=self.last_row {
@@ -209,7 +224,7 @@ impl<'a> ExcelWriter<'a> {
     }
 
     // 统一设置外围边框
-    fn apply_outline(&mut self) -> Result<(), XlsxError> {
+    fn apply_outline(&mut self) -> Result<(), ApiError> {
         for (&(row, col), format) in &self.formats {
             let top = row == 0;
             let bottom = row == self.last_row;
@@ -223,14 +238,16 @@ impl<'a> ExcelWriter<'a> {
 
             let format = outline_format(format.clone(), top, bottom, left, right);
 
-            self.worksheet.set_cell_format(row, col, &format)?;
+            self.worksheet
+                .set_cell_format(row, col, &format)
+                .map_err(|err| svc_err_internal(err, "设置 Excel 外围边框失败"))?;
         }
 
         Ok(())
     }
 
     // 完成单据生成
-    pub fn finish(mut self) -> Result<(), XlsxError> {
+    pub fn finish(mut self) -> Result<(), ApiError> {
         if self.formats.is_empty() {
             return Ok(());
         }
