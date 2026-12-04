@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use kilnonedre_common_web::{util::error::svc_err_internal, ApiError};
-use rust_xlsxwriter::{Format, Worksheet};
+use rust_xlsxwriter::{workbook::Workbook, Format, Worksheet};
 
 use self::style::{
     cell_format, header_format, label_format, merged_cell_format, outline_format, spacer_format,
@@ -259,5 +259,21 @@ impl<'a> ExcelWriter<'a> {
         self.apply_outline()?;
 
         Ok(())
+    }
+
+    // 设置工作表名称
+    pub fn set_name(&mut self, name: &str) -> Result<(), ApiError> {
+        self.worksheet
+            .set_name(name)
+            .map_err(|err| svc_err_internal(err, "设置 Excel 工作表名称失败"))?;
+
+        Ok(())
+    }
+
+    // 生成 Excel 文件字节数据
+    pub fn save_to_buffer(workbook: &mut Workbook) -> Result<Vec<u8>, ApiError> {
+        workbook
+            .save_to_buffer()
+            .map_err(|err| svc_err_internal(err, "生成 Excel 文件失败"))
     }
 }
