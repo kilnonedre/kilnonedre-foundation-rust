@@ -11,8 +11,20 @@ pub type KafkaProducer = FutureProducer;
 
 pub fn build_producer(bootstrap_servers: &str) -> Result<KafkaProducer, std::io::Error> {
     ClientConfig::new()
+        // Kafka Broker 地址
         .set("bootstrap.servers", bootstrap_servers)
-        .set("message.timeout.ms", "5000")
+        // 等待所有同步副本确认消息
+        .set("acks", "all")
+        // 开启幂等生产，避免内部重试导致消息重复
+        .set("enable.idempotence", "true")
+        // 消息投递总超时时间（包含内部重试）
+        .set("message.timeout.ms", "60000")
+        // 消息发送失败后的初始重试间隔
+        .set("retry.backoff.ms", "1000")
+        // 消息发送失败后的最大重试间隔
+        .set("retry.backoff.max.ms", "5000")
+        // 单连接允许同时存在的未确认请求数量
+        .set("max.in.flight.requests.per.connection", "5")
         .create()
         .map_err(|e| std::io::Error::other(format!("Kafka Producer 创建失败: {}", e)))
 }
@@ -27,7 +39,7 @@ where
     T: Serialize,
 {
     let body =
-        serde_json::to_string(payload).map_err(|e| svc_err_internal(e, "Json 序列化失败"))?;
+        serde_json::to_string(payload).map_err(|e| svc_err_internal(e, "JSON 序列化失败"))?;
 
     let delivery = producer
         .send(
