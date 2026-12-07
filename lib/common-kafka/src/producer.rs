@@ -7,9 +7,11 @@ use rdkafka::{
 };
 use serde::Serialize;
 
+/// Kafka 生产者
 pub type KafkaProducer = FutureProducer;
 
-pub fn build_producer(bootstrap_servers: &str) -> Result<KafkaProducer, std::io::Error> {
+/// 创建 Kafka 生产者
+pub fn build_producer(bootstrap_servers: &str) -> Result<KafkaProducer, ApiError> {
     ClientConfig::new()
         // Kafka Broker 地址
         .set("bootstrap.servers", bootstrap_servers)
@@ -26,9 +28,10 @@ pub fn build_producer(bootstrap_servers: &str) -> Result<KafkaProducer, std::io:
         // 单连接允许同时存在的未确认请求数量
         .set("max.in.flight.requests.per.connection", "5")
         .create()
-        .map_err(|e| std::io::Error::other(format!("Kafka Producer 创建失败: {}", e)))
+        .map_err(|e| svc_err_internal(e, "Kafka Producer 创建失败"))
 }
 
+/// 发送 JSON 消息
 pub async fn send_json<T>(
     producer: &KafkaProducer,
     topic: &str,
@@ -40,7 +43,7 @@ where
 {
     let body = payload
         .as_ref()
-        .map(|p| serde_json::to_string(&p))
+        .map(serde_json::to_string)
         .transpose()
         .map_err(|e| svc_err_internal(e, "JSON 序列化失败"))?;
 

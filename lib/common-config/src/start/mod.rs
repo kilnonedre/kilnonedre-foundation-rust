@@ -2,6 +2,7 @@ use std::future::Future;
 
 use actix_cors::Cors;
 use actix_web::{dev::Server, web, App, HttpServer, Scope};
+use kilnonedre_common_web::{util::error::svc_err_internal, ApiError};
 use kilnonedre_internal_clients::hook::token::preprocess::JwtAuth;
 use sea_orm::DatabaseConnection;
 use sea_orm_migration::MigratorTrait;
@@ -14,13 +15,14 @@ use crate::{
     start::app_data::{AppData, AppDataMap},
 };
 
-pub mod app_data;
 mod init_database;
-pub mod redis;
-pub mod spawn_grpc_reconnect;
 mod start_info;
 
-pub async fn init_app<F>(init_grpc_clients: F) -> std::io::Result<()>
+pub mod app_data;
+pub mod redis;
+pub mod spawn_grpc_reconnect;
+
+pub async fn init_app<F>(init_grpc_clients: F) -> Result<(), ApiError>
 where
     F: FnOnce(),
 {
@@ -31,15 +33,17 @@ where
     Ok(())
 }
 
-pub async fn init_database<M>() -> DatabaseConnection
+pub async fn init_database<M>() -> Result<DatabaseConnection, ApiError>
 where
     M: MigratorTrait,
 {
     let db = init_database::init_db_with_schema().await;
 
-    M::up(&db, None).await.expect("执行业务数据库迁移失败");
+    M::up(&db, None)
+        .await
+        .map_err(|e| svc_err_internal(e, "执行业务数据库迁移失败"))?;
 
-    db
+    Ok(db)
 }
 
 pub async fn start_service_with_grpc<F, Fut>(
@@ -50,17 +54,15 @@ pub async fn start_service_with_grpc<F, Fut>(
     app_data_map: AppDataMap,
     public_prefixes: Vec<&'static str>,
     optional_auth_prefixes: Vec<&'static str>,
-) -> std::io::Result<()>
+) -> Result<(), ApiError>
 where
     F: FnOnce(DatabaseConnection, String) -> Fut + Send + 'static,
-    Fut: Future<Output = ()> + Send + 'static,
+    Fut: Future<Output = Result<(), ApiError>> + Send + 'static,
 {
     start_info::print_startup_info(*APP_PORT, *GRPC_PORT);
 
-    let grpc_server = start_grpc_server(db.clone(), start_grpc_service);
-
     let http_server = build_http_server(
-        db,
+        db.clone(),
         openapi,
         build_api_route,
         app_data_map,
@@ -68,13 +70,15 @@ where
         optional_auth_prefixes,
     )?;
 
+    let grpc_server = start_grpc_server(db, start_grpc_service);
+
     tokio::select! {
-        _ = grpc_server => {
-            println!("gRPC server task exited");
+        res = grpc_server => {
+            res.map_err(|e| svc_err_internal(e, "gRPC 服务任务异常"))??;
         }
 
         res = http_server => {
-            res?;
+            res.map_err(|e| svc_err_internal(e, "HTTP 服务运行失败"))?;
         }
     }
 
@@ -88,7 +92,7 @@ pub async fn start_service(
     app_data_map: AppDataMap,
     public_prefixes: Vec<&'static str>,
     optional_auth_prefixes: Vec<&'static str>,
-) -> std::io::Result<()> {
+) -> Result<(), ApiError> {
     start_info::print_startup_info(*APP_PORT, *GRPC_PORT);
 
     build_http_server(
@@ -98,8 +102,10 @@ pub async fn start_service(
         app_data_map,
         public_prefixes,
         optional_auth_prefixes,
-    )?
-    .await?;
+    )
+    .map_err(|e| svc_err_internal(e, "HTTP 服务创建失败"))?
+    .await
+    .map_err(|e| svc_err_internal(e, "HTTP 服务运行失败"))?;
 
     Ok(())
 }
@@ -107,16 +113,14 @@ pub async fn start_service(
 fn start_grpc_server<F, Fut>(
     db: DatabaseConnection,
     start_grpc_service: F,
-) -> tokio::task::JoinHandle<()>
+) -> tokio::task::JoinHandle<Result<(), ApiError>>
 where
     F: FnOnce(DatabaseConnection, String) -> Fut + Send + 'static,
-    Fut: Future<Output = ()> + Send + 'static,
+    Fut: Future<Output = Result<(), ApiError>> + Send + 'static,
 {
     let grpc_addr = format!("0.0.0.0:{}", *GRPC_PORT);
 
-    tokio::spawn(async move {
-        start_grpc_service(db, grpc_addr).await;
-    })
+    tokio::spawn(async move { start_grpc_service(db, grpc_addr).await })
 }
 
 fn build_http_server(
@@ -126,7 +130,7 @@ fn build_http_server(
     app_data_map: AppDataMap,
     public_prefixes: Vec<&'static str>,
     optional_auth_prefixes: Vec<&'static str>,
-) -> std::io::Result<Server> {
+) -> Result<Server, ApiError> {
     let db_data = web::Data::new(db);
 
     let kafka_producer = app_data_map.get("kafka").and_then(|v| match v {
@@ -166,7 +170,8 @@ fn build_http_server(
 
         app.configure(configure(openapi.clone(), build_api_route()))
     })
-    .bind(("0.0.0.0", *APP_PORT))?
+    .bind(("0.0.0.0", *APP_PORT))
+    .map_err(|e| svc_err_internal(e, "HTTP 服务端口绑定失败"))?
     .run();
 
     Ok(server)

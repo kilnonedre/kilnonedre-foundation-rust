@@ -8,6 +8,7 @@ kilnonedre-common-grpc = { workspace = true }
 kilnonedre-common-type = { workspace = true }
 kilnonedre-common-kafka = { workspace = true }
 kilnonedre-common-ws = { workspace = true }
+kilnonedre-common-web = { workspace = true }
 kilnonedre-internal-clients = { workspace = true }
 
 env_logger = { workspace = true }

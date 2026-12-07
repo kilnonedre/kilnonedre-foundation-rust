@@ -1,24 +1,30 @@
 use std::time::Duration;
 
+use kilnonedre_common_web::{util::error::svc_err_internal, ApiError};
 use rdkafka::{
     admin::{AdminClient, AdminOptions, NewTopic, TopicReplication},
     client::DefaultClientContext,
-    error::{KafkaError, RDKafkaErrorCode},
+    error::RDKafkaErrorCode,
     ClientConfig,
 };
 
+/// Kafka 管理客户端
 pub type KafkaAdminClient = AdminClient<DefaultClientContext>;
 
-pub fn build_admin_client(bootstrap_servers: &str) -> Result<KafkaAdminClient, KafkaError> {
+/// 创建 Kafka 管理客户端
+pub fn build_admin_client(bootstrap_servers: &str) -> Result<KafkaAdminClient, ApiError> {
     ClientConfig::new()
+        // Kafka Broker 地址
         .set("bootstrap.servers", bootstrap_servers)
         .create()
+        .map_err(|e| svc_err_internal(e, "Kafka Admin Client 创建失败"))
 }
 
+/// 创建不存在的 Kafka Topic
 pub async fn create_topics_if_not_exists(
     admin: &KafkaAdminClient,
     topics: &[&str],
-) -> Result<(), KafkaError> {
+) -> Result<(), ApiError> {
     let new_topics = topics
         .iter()
         .map(|topic| NewTopic::new(topic, 1, TopicReplication::Fixed(1)))
@@ -29,7 +35,8 @@ pub async fn create_topics_if_not_exists(
             &new_topics,
             &AdminOptions::new().operation_timeout(Some(Duration::from_secs(10))),
         )
-        .await?;
+        .await
+        .map_err(|e| svc_err_internal(e, "Kafka Topic 创建请求失败"))?;
 
     for item in result {
         match item {
@@ -42,7 +49,9 @@ pub async fn create_topics_if_not_exists(
             }
 
             Err((topic, err)) => {
-                log::error!("Kafka Topic 创建失败: {}, 错误: {:?}", topic, err);
+                log::error!("Kafka Topic 创建失败: {}, error={:?}", topic, err);
+
+                return Err(svc_err_internal(err, "Kafka Topic 创建失败"));
             }
         }
     }
@@ -50,13 +59,11 @@ pub async fn create_topics_if_not_exists(
     Ok(())
 }
 
-pub async fn init_kafka_topics(bootstrap_servers: &str, topics: &[&str]) -> std::io::Result<()> {
-    let admin = build_admin_client(bootstrap_servers)
-        .map_err(|e| std::io::Error::other(format!("Kafka 服务创建失败: {}", e)))?;
+/// 初始化 Kafka Topic
+pub async fn init_kafka_topics(bootstrap_servers: &str, topics: &[&str]) -> Result<(), ApiError> {
+    let admin = build_admin_client(bootstrap_servers)?;
 
-    create_topics_if_not_exists(&admin, topics)
-        .await
-        .map_err(|e| std::io::Error::other(format!("Kafka Topic 创建失败: {}", e)))?;
+    create_topics_if_not_exists(&admin, topics).await?;
 
     Ok(())
 }

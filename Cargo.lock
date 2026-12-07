@@ -2143,6 +2143,7 @@ dependencies = [
  "kilnonedre-common-grpc",
  "kilnonedre-common-kafka",
  "kilnonedre-common-type",
+ "kilnonedre-common-web",
  "kilnonedre-common-ws",
  "kilnonedre-internal-clients",
  "local-ip-address",

@@ -1,6 +1,7 @@
 use std::{future::Future, time::Duration};
 
 use futures::StreamExt;
+use kilnonedre_common_web::{util::error::svc_err_internal, ApiError};
 use log::{error, info, warn};
 use rdkafka::{
     consumer::{CommitMode, Consumer, StreamConsumer},
@@ -20,10 +21,7 @@ const RETRY_INTERVAL: Duration = Duration::from_secs(3);
 pub type KafkaConsumer = StreamConsumer;
 
 /// 创建 Kafka 消费者
-pub fn build_consumer(
-    bootstrap_servers: &str,
-    group_id: &str,
-) -> Result<KafkaConsumer, rdkafka::error::KafkaError> {
+pub fn build_consumer(bootstrap_servers: &str, group_id: &str) -> Result<KafkaConsumer, ApiError> {
     ClientConfig::new()
         // Kafka Broker 地址，多个地址使用逗号分隔
         .set("bootstrap.servers", bootstrap_servers)
@@ -36,6 +34,7 @@ pub fn build_consumer(
         // 当不存在有效的已提交 Offset 时，从分区最早的可用消息开始消费
         .set("auto.offset.reset", "earliest")
         .create()
+        .map_err(|e| svc_err_internal(e, "Kafka Consumer 创建失败"))
 }
 
 /// 订阅 JSON 消息
@@ -43,13 +42,15 @@ pub async fn subscribe_json<T, F, Fut>(
     consumer: KafkaConsumer,
     topics: &[&str],
     handler: F,
-) -> Result<(), String>
+) -> Result<(), ApiError>
 where
     T: DeserializeOwned + Send + 'static,
     F: Fn(T) -> Fut + Send + Sync + 'static,
-    Fut: Future<Output = Result<(), String>> + Send,
+    Fut: Future<Output = Result<(), ApiError>> + Send,
 {
-    consumer.subscribe(topics).map_err(|e| e.to_string())?;
+    consumer
+        .subscribe(topics)
+        .map_err(|e| svc_err_internal(e, "Kafka 消费者订阅失败"))?;
 
     info!("Kafka 消费者订阅成功: topics={:?}", topics);
 
@@ -72,25 +73,32 @@ where
             message.offset(),
         );
 
-        let payload = message
-            .payload()
-            .ok_or_else(|| format!("Kafka 消息内容为空: {}", context))?;
+        let payload = message.payload().ok_or_else(|| {
+            svc_err_internal(
+                std::io::Error::new(std::io::ErrorKind::InvalidData, context.clone()),
+                "Kafka 消息内容为空",
+            )
+        })?;
 
         for attempt in 1..=MAX_ATTEMPTS {
-            let data: T = serde_json::from_slice(payload)
-                .map_err(|err| format!("Kafka 消息反序列化失败: {}, error={}", context, err,))?;
+            let data: T = serde_json::from_slice(payload).map_err(|err| {
+                error!("Kafka 消息反序列化失败: {}", context);
+                svc_err_internal(err, "Kafka 消息反序列化失败")
+            })?;
 
             match handler(data).await {
                 Ok(()) => break,
                 Err(err) if attempt == MAX_ATTEMPTS => {
-                    return Err(format!(
-                        "Kafka 消息处理失败，已达到最大处理次数: {}, error={}",
+                    error!(
+                        "Kafka 消息处理失败，已达到最大处理次数: {}, error={:?}",
                         context, err,
-                    ));
+                    );
+
+                    return Err(err);
                 }
                 Err(err) => {
                     warn!(
-                        "Kafka 消息处理失败，即将重试: {}, attempt={}/{}, error={}",
+                        "Kafka 消息处理失败，即将重试: {}, attempt={}/{}, error={:?}",
                         context, attempt, MAX_ATTEMPTS, err,
                     );
 
@@ -101,7 +109,10 @@ where
 
         consumer
             .commit_message(&message, CommitMode::Sync)
-            .map_err(|err| format!("Kafka Offset 提交失败: {}, error={}", context, err,))?;
+            .map_err(|err| {
+                error!("Kafka Offset 提交失败: {}", context);
+                svc_err_internal(err, "Kafka Offset 提交失败")
+            })?;
     }
 
     Ok(())
