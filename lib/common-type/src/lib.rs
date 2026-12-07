@@ -16,6 +16,7 @@ pub use mapper::{
 pub use model::{
     audit_diff_resp::{AuditDiffResp, AuditFieldChangeResp},
     common_audit_resp::{CommonAuditResp, HasAuditMeta},
+    common_merchant_scoped::CommonMerchantScoped,
     common_model::operation_meta_model::{
         AggregateOperationMetaModel, CompositeOperationMetaModel, OperationMetaModel,
     },

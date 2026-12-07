@@ -1,5 +1,6 @@
 pub mod audit_diff_resp;
 pub mod common_audit_resp;
+pub mod common_merchant_scoped;
 pub mod common_model;
 pub mod common_record_resp;
 pub mod common_resp;
