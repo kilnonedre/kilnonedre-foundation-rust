@@ -1,4 +1,4 @@
-use std::{future::Future, time::Duration};
+use std::{future::Future, pin::Pin, time::Duration};
 
 use futures::StreamExt;
 use kilnonedre_common_web::{util::error::svc_err_internal, ApiError};
@@ -8,8 +8,11 @@ use rdkafka::{
     message::Message,
     ClientConfig,
 };
+use sea_orm::{DatabaseConnection, DatabaseTransaction};
 use serde::de::DeserializeOwned;
-use tokio::time::sleep;
+use tokio::{task::JoinHandle, time::sleep};
+
+use crate::util::db_transaction::db_job_transaction;
 
 /// 最大处理次数（包含首次处理）
 const MAX_ATTEMPTS: usize = 3;
@@ -116,4 +119,48 @@ where
     }
 
     Ok(())
+}
+
+/// 启动 JSON 消息消费者
+pub fn spawn_json_consumer<T, F>(
+    db: &DatabaseConnection,
+    bootstrap_servers: &str,
+    group_id: &str,
+    topics: &[&'static str],
+    handler: F,
+) -> JoinHandle<()>
+where
+    T: DeserializeOwned + Send + 'static,
+    F: for<'a> Fn(
+            &'a DatabaseTransaction,
+            T,
+        ) -> Pin<Box<dyn Future<Output = Result<(), ApiError>> + Send + 'a>>
+        + Send
+        + Sync
+        + Clone
+        + 'static,
+{
+    let db = db.clone();
+    let bootstrap_servers = bootstrap_servers.to_owned();
+    let group_id = group_id.to_owned();
+    let topics = topics.to_vec();
+
+    tokio::spawn(async move {
+        let result = async {
+            let consumer = build_consumer(&bootstrap_servers, &group_id)?;
+
+            subscribe_json::<T, _, _>(consumer, &topics, move |data| {
+                let db = db.clone();
+                let handler = handler.clone();
+
+                async move { db_job_transaction(&db, |txn| handler(txn, data)).await }
+            })
+            .await
+        }
+        .await;
+
+        if let Err(err) = result {
+            error!("Kafka 消费者异常退出: topics={:?}, error={:?}", topics, err);
+        }
+    })
 }

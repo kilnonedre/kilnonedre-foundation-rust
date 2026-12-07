@@ -32,38 +32,3 @@ where
         }
     }
 }
-
-pub async fn db_job_transaction<T, F>(db: &DatabaseConnection, f: F) -> Result<T, ApiError>
-where
-    T: Send,
-    F: for<'a> FnOnce(
-            &'a DatabaseTransaction,
-        ) -> Pin<Box<dyn Future<Output = Result<T, ApiError>> + Send + 'a>>
-        + Send,
-{
-    let txn = db.begin().await.map_err(|e| {
-        log::error!("❌ job begin tx failed: {e}");
-        ApiError::Internal
-    })?;
-
-    let result = f(&txn).await;
-
-    match result {
-        Ok(val) => {
-            txn.commit().await.map_err(|e| {
-                log::error!("❌ job commit failed: {e}");
-                ApiError::Internal
-            })?;
-
-            Ok(val)
-        }
-
-        Err(err) => {
-            if let Err(e) = txn.rollback().await {
-                log::error!("❌ job rollback failed: {e}");
-            }
-
-            Err(err)
-        }
-    }
-}

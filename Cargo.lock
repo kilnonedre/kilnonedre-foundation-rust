@@ -2194,6 +2194,7 @@ dependencies = [
  "kilnonedre-common-web",
  "log",
  "rdkafka",
+ "sea-orm",
  "serde",
  "serde_json",
  "tokio",
