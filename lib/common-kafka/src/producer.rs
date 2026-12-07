@@ -36,25 +36,19 @@ pub async fn send_json<T>(
     producer: &KafkaProducer,
     topic: &str,
     key: &str,
-    payload: &Option<T>,
+    payload: &T,
 ) -> Result<(), ApiError>
 where
     T: Serialize,
 {
-    let body = payload
-        .as_ref()
-        .map(serde_json::to_string)
-        .transpose()
-        .map_err(|e| svc_err_internal(e, "JSON 序列化失败"))?;
-
-    let mut record = FutureRecord::<str, str>::to(topic).key(key);
-
-    if let Some(body) = body.as_deref() {
-        record = record.payload(body);
-    }
+    let body =
+        serde_json::to_string(payload).map_err(|e| svc_err_internal(e, "JSON 序列化失败"))?;
 
     let delivery = producer
-        .send(record, Duration::from_secs(5))
+        .send(
+            FutureRecord::to(topic).key(key).payload(&body),
+            Duration::from_secs(5),
+        )
         .await
         .map_err(|(e, _)| svc_err_internal(e, "Kafka 消息发送失败"))?;
 
