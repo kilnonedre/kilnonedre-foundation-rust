@@ -4,7 +4,10 @@ use tonic::transport::Channel;
 use tonic::{Request, Status};
 
 use crate::crm::grpc_crm_merchant_service_client::GrpcCrmMerchantServiceClient;
-use crate::crm::{GrpcCrmMerchantServiceBatchReadRequest, GrpcCrmMerchantServiceBatchReadResponse};
+use crate::crm::{
+    GrpcCrmMerchantServiceBatchReadRequest, GrpcCrmMerchantServiceBatchReadResponse,
+    GrpcCrmMerchantServiceReadRequest, GrpcCrmMerchantServiceReadResponse,
+};
 
 static GLOBAL_CLIENT: Lazy<Mutex<Option<GrpcCrmMerchantClient>>> = Lazy::new(|| Mutex::new(None));
 
@@ -21,6 +24,16 @@ impl GrpcCrmMerchantClient {
             *lock = Some(GrpcCrmMerchantClient { inner: client });
         }
         Ok(())
+    }
+
+    pub async fn read(
+        payload: GrpcCrmMerchantServiceReadRequest,
+    ) -> Result<GrpcCrmMerchantServiceReadResponse, Status> {
+        let mut lock = GLOBAL_CLIENT.lock().await;
+        let client = lock.as_mut().unwrap();
+        let request = Request::new(payload);
+        let response = client.inner.read(request).await?;
+        Ok(response.into_inner())
     }
 
     pub async fn batch_read(

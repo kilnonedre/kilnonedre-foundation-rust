@@ -3,19 +3,24 @@ syntax = "proto3";
 package crm.v1;
 
 service GrpcCrmMerchantService {
-  // 批量查询
+  rpc Read(GrpcCrmMerchantServiceReadRequest) returns (GrpcCrmMerchantServiceReadResponse);
+
   rpc BatchRead(GrpcCrmMerchantServiceBatchReadRequest) returns (GrpcCrmMerchantServiceBatchReadResponse);
 }
 
-// 批量查询
+message GrpcCrmMerchantServiceReadRequest {
+  string id = 1;
+}
+
+message GrpcCrmMerchantServiceReadResponse {
+  GrpcCrmMerchantServiceMerchantResponse merchant = 1;
+}
+
 message GrpcCrmMerchantServiceBatchReadRequest {
-  // 标识列表
   repeated string ids = 1;
 }
 
-// 批量查询响应
 message GrpcCrmMerchantServiceBatchReadResponse {
-  // 列表
   repeated GrpcCrmMerchantServiceMerchantResponse merchants = 1;
 }
 
