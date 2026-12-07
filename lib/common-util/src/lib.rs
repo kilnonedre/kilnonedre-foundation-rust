@@ -5,6 +5,5 @@ pub use remote::{
     geo_remote::location_remote,
     workflow_remote::process_remote,
 };
-
 pub mod mapper;
 pub mod scheduler;
