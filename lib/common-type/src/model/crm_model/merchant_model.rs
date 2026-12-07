@@ -2,7 +2,9 @@ use sea_orm::prelude::Uuid;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-#[derive(Serialize, ToSchema, Clone, Default, Debug, Deserialize)]
+use crate::{AggregateOperationMetaModel, CompositeOperationMetaModel, OperationMetaModel};
+
+#[derive(Serialize, ToSchema, Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CrmMerchantModel {
     /// 唯一标识符
@@ -24,9 +26,13 @@ pub struct CrmMerchantModel {
     /// Logo ID
     #[schema(example = "xxxxxxxx")]
     pub logo_id: Option<Uuid>,
+
+    pub created_by: OperationMetaModel,
+
+    pub updated_by: Option<OperationMetaModel>,
 }
 
-#[derive(Serialize, ToSchema, Clone, Default, Debug, Deserialize)]
+#[derive(Serialize, ToSchema, Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CrmCompositeMerchantModel {
     /// 唯一标识符
@@ -48,9 +54,13 @@ pub struct CrmCompositeMerchantModel {
     /// Logo ID
     #[schema(example = "xxxxxxxx")]
     pub logo_id: Option<Uuid>,
+
+    pub created_by: CompositeOperationMetaModel,
+
+    pub updated_by: Option<CompositeOperationMetaModel>,
 }
 
-#[derive(Serialize, ToSchema, Clone, Default, Debug, Deserialize)]
+#[derive(Serialize, ToSchema, Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CrmAggregateMerchantModel {
     /// 唯一标识符
@@ -72,4 +82,8 @@ pub struct CrmAggregateMerchantModel {
     /// Logo ID
     #[schema(example = "xxxxxxxx")]
     pub logo_id: Option<Uuid>,
+
+    pub created_by: AggregateOperationMetaModel,
+
+    pub updated_by: Option<AggregateOperationMetaModel>,
 }

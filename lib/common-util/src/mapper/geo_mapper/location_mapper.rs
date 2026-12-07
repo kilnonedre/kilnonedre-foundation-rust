@@ -1,4 +1,4 @@
-use kilnonedre_common_grpc::geo::GrpcGeoLocationServiceLocationResponse;
+use kilnonedre_common_grpc::geo::GrpcGeoLocationResponse;
 use kilnonedre_common_misc::util::string_to_uuid::svc_parse_uuid;
 use kilnonedre_common_type::{
     svc_to_map_provider, GeoAggregateLocationModel, GeoCompositeLocationModel, GeoLocationModel,
@@ -7,7 +7,7 @@ use kilnonedre_common_type::{
 use kilnonedre_common_web::ApiError;
 
 pub fn grpc_to_aggregate(
-    grpc_model: GrpcGeoLocationServiceLocationResponse,
+    grpc_model: GrpcGeoLocationResponse,
 ) -> Result<GeoAggregateLocationModel, ApiError> {
     let id = svc_parse_uuid(&grpc_model.id)?;
     let map_provider = svc_to_map_provider(grpc_model.map_provider)?;
@@ -32,7 +32,7 @@ pub fn grpc_to_aggregate(
 }
 
 pub fn grpc_to_composite(
-    grpc_model: GrpcGeoLocationServiceLocationResponse,
+    grpc_model: GrpcGeoLocationResponse,
 ) -> Result<GeoCompositeLocationModel, ApiError> {
     let id = svc_parse_uuid(&grpc_model.id)?;
     let map_provider = svc_to_map_provider(grpc_model.map_provider)?;
@@ -56,9 +56,7 @@ pub fn grpc_to_composite(
     Ok(result)
 }
 
-pub fn grpc_to_snap(
-    grpc_model: GrpcGeoLocationServiceLocationResponse,
-) -> Result<GeoLocationSnap, ApiError> {
+pub fn grpc_to_snap(grpc_model: GrpcGeoLocationResponse) -> Result<GeoLocationSnap, ApiError> {
     let id = svc_parse_uuid(&grpc_model.id)?;
     let map_provider = svc_to_map_provider(grpc_model.map_provider)?;
 

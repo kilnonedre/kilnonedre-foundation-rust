@@ -16,6 +16,9 @@ pub use mapper::{
 pub use model::{
     audit_diff_resp::{AuditDiffResp, AuditFieldChangeResp},
     common_audit_resp::{CommonAuditResp, HasAuditMeta},
+    common_model::operation_meta_model::{
+        AggregateOperationMetaModel, CompositeOperationMetaModel, OperationMetaModel,
+    },
     common_record_resp::{CommonBaseRecordResp, CommonRecordResp},
     common_resp::{CommonBaseResp, CommonResp},
     crm_model::{

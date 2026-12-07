@@ -70,7 +70,7 @@ message GrpcGeoLocationServiceBatchReadRequest {
 // 批量读取定位响应
 message GrpcGeoLocationServiceBatchReadResponse {
   // 定位列表
-  repeated GrpcGeoLocationServiceLocationResponse locations = 1;
+  repeated GrpcGeoLocationResponse locations = 1;
 }
 
 // 读取定位请求
@@ -82,11 +82,11 @@ message GrpcGeoLocationServiceReadRequest {
 // 读取定位响应
 message GrpcGeoLocationServiceReadResponse {
   // 定位列表
-  GrpcGeoLocationServiceLocationResponse location = 1;
+  GrpcGeoLocationResponse location = 1;
 }
 
 // 定位信息
-message GrpcGeoLocationServiceLocationResponse {
+message GrpcGeoLocationResponse {
   // 定位 ID
   string id = 1;
 

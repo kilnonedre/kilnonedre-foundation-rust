@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-#[derive(Serialize, ToSchema, Clone, Default, Debug, Deserialize)]
+#[derive(Serialize, ToSchema, Clone,Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CrmMerchantSnap {
     /// 唯一标识符

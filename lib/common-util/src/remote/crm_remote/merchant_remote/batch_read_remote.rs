@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use kilnonedre_common_grpc::{
-    crm::{GrpcCrmMerchantServiceBatchReadRequest, GrpcCrmMerchantServiceMerchantResponse},
+    crm::{GrpcCrmMerchantResponse, GrpcCrmMerchantServiceBatchReadRequest},
     GrpcCrmMerchantClient,
 };
 use kilnonedre_common_misc::util::{
@@ -16,9 +16,7 @@ use kilnonedre_common_web::{util::error::svc_err_internal, ApiError};
 
 use crate::mapper::crm_mapper::merchant_mapper;
 
-async fn batch_read(
-    id_set: HashSet<Uuid>,
-) -> Result<Vec<GrpcCrmMerchantServiceMerchantResponse>, ApiError> {
+async fn batch_read(id_set: HashSet<Uuid>) -> Result<Vec<GrpcCrmMerchantResponse>, ApiError> {
     let ids = uuid_set_to_string_vec(id_set);
 
     let resp = GrpcCrmMerchantClient::batch_read(GrpcCrmMerchantServiceBatchReadRequest { ids })

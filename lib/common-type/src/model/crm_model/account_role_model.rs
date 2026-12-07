@@ -4,7 +4,7 @@ use utoipa::ToSchema;
 
 use crate::{CrmAggregateMerchantModel, CrmCompositeMerchantModel};
 
-#[derive(Serialize, ToSchema, Clone, Default, Debug, Deserialize)]
+#[derive(Serialize, ToSchema, Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CrmAccountRoleModel {
     /// ID
@@ -24,7 +24,7 @@ pub struct CrmAccountRoleModel {
     pub code: String,
 }
 
-#[derive(Serialize, ToSchema, Clone, Default, Debug, Deserialize)]
+#[derive(Serialize, ToSchema, Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CrmCompositeAccountRoleModel {
     /// 用户 ID
@@ -43,7 +43,7 @@ pub struct CrmCompositeAccountRoleModel {
     pub code: String,
 }
 
-#[derive(Serialize, ToSchema, Clone, Default, Debug, Deserialize)]
+#[derive(Serialize, ToSchema, Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CrmAggregateAccountRoleModel {
     /// 用户 ID

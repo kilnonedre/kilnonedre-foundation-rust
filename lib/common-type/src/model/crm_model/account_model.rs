@@ -7,7 +7,7 @@ use crate::{
     CrmCompositeAccountRoleModel, CrmCompositeMerchantModel,
 };
 
-#[derive(Serialize, ToSchema, Clone, Default, Debug, Deserialize)]
+#[derive(Serialize, ToSchema, Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CrmAccountModel {
     /// ID
@@ -46,7 +46,7 @@ pub struct CrmAccountModel {
     pub roles: Vec<CrmAccountRoleModel>,
 }
 
-#[derive(Serialize, ToSchema, Clone, Default, Debug, Deserialize)]
+#[derive(Serialize, ToSchema, Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CrmCompositeAccountModel {
     /// 用户 ID
@@ -84,7 +84,7 @@ pub struct CrmCompositeAccountModel {
     pub roles: Vec<CrmCompositeAccountRoleModel>,
 }
 
-#[derive(Serialize, ToSchema, Clone, Default, Debug, Deserialize)]
+#[derive(Serialize, ToSchema, Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CrmAggregateAccountModel {
     /// 用户 ID

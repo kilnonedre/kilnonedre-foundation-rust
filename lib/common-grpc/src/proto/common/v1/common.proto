@@ -45,3 +45,15 @@ enum GrpcGenderType {
   // 未知
   GRPC_GENDER_TYPE_UNKNOWN = 3;
 }
+
+// 操作元数据
+message GrpcOperationMeta {
+  // 操作时间
+  string operated_at = 1;
+
+  // 操作人 ID
+  string operator_id = 2;
+
+  // 操作人类型
+  GrpcOperatorType operator_type = 3;
+}

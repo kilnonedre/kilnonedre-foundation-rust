@@ -1,5 +1,5 @@
 use kilnonedre_common_grpc::{
-    crm::{GrpcCrmMerchantServiceMerchantResponse, GrpcCrmMerchantServiceReadRequest},
+    crm::{GrpcCrmMerchantResponse, GrpcCrmMerchantServiceReadRequest},
     GrpcCrmMerchantClient,
 };
 use kilnonedre_common_type::{
@@ -14,7 +14,7 @@ use kilnonedre_common_web::{
 
 use crate::mapper::crm_mapper::merchant_mapper;
 
-async fn read(id: &Uuid) -> Result<GrpcCrmMerchantServiceMerchantResponse, ApiError> {
+async fn read(id: &Uuid) -> Result<GrpcCrmMerchantResponse, ApiError> {
     let id_str = id.to_string();
 
     let resp = GrpcCrmMerchantClient::read(GrpcCrmMerchantServiceReadRequest { id: id_str })

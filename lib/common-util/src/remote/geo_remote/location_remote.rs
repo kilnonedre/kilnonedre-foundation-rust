@@ -2,8 +2,8 @@ use std::collections::{HashMap, HashSet};
 
 use kilnonedre_common_grpc::{
     geo::{
-        GrpcGeoLocationServiceBatchReadRequest, GrpcGeoLocationServiceCreateRequest,
-        GrpcGeoLocationServiceLocationResponse,
+        GrpcGeoLocationResponse, GrpcGeoLocationServiceBatchReadRequest,
+        GrpcGeoLocationServiceCreateRequest,
     },
     GrpcGeoLocationClient,
 };
@@ -21,9 +21,7 @@ use kilnonedre_common_web::{util::error::svc_err_internal, ApiError};
 
 use crate::mapper::geo_mapper::location_mapper;
 
-async fn batch_read(
-    id_set: HashSet<Uuid>,
-) -> Result<Vec<GrpcGeoLocationServiceLocationResponse>, ApiError> {
+async fn batch_read(id_set: HashSet<Uuid>) -> Result<Vec<GrpcGeoLocationResponse>, ApiError> {
     let ids = uuid_set_to_string_vec(id_set);
 
     let resp = GrpcGeoLocationClient::batch_read(GrpcGeoLocationServiceBatchReadRequest { ids })

@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package crm.v1;
 
+import "common/v1/common.proto";
+
 service GrpcCrmMerchantService {
   rpc Read(GrpcCrmMerchantServiceReadRequest) returns (GrpcCrmMerchantServiceReadResponse);
 
@@ -13,7 +15,7 @@ message GrpcCrmMerchantServiceReadRequest {
 }
 
 message GrpcCrmMerchantServiceReadResponse {
-  GrpcCrmMerchantServiceMerchantResponse merchant = 1;
+  GrpcCrmMerchantResponse merchant = 1;
 }
 
 message GrpcCrmMerchantServiceBatchReadRequest {
@@ -21,11 +23,11 @@ message GrpcCrmMerchantServiceBatchReadRequest {
 }
 
 message GrpcCrmMerchantServiceBatchReadResponse {
-  repeated GrpcCrmMerchantServiceMerchantResponse merchants = 1;
+  repeated GrpcCrmMerchantResponse merchants = 1;
 }
 
 // 信息
-message GrpcCrmMerchantServiceMerchantResponse {
+message GrpcCrmMerchantResponse {
   // ID
   string id = 1;
 
@@ -40,4 +42,10 @@ message GrpcCrmMerchantServiceMerchantResponse {
 
   // Logo ID
   optional string logo_id = 5;
+
+  // 创建人
+  common.v1.GrpcOperationMeta created_by = 6;
+
+  // 更新人
+  optional common.v1.GrpcOperationMeta updated_by = 7;
 }
