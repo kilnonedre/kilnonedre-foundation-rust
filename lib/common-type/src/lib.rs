@@ -38,7 +38,7 @@ pub use model::{
     response_list_t::{PageInfo, ResponseListT},
     response_t::{ListResp, ResponseT},
     workflow_model::instance_model::{
-        WorkflowAggregateInstanceModel, WorkflowCompositeInstanceModel, WorkflowInstanceReq,
+        WorkflowAggregateInstanceModel, WorkflowCompositeInstanceModel, WorkflowInstanceModel,
     },
 };
 pub use r#enum::{

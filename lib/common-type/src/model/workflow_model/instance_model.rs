@@ -6,7 +6,7 @@ use crate::InstanceStatus;
 
 #[derive(Debug, Serialize, ToSchema, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct WorkflowInstanceReq {
+pub struct WorkflowInstanceModel {
     /// ID
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
     pub id: Uuid,
