@@ -12,6 +12,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "./src/proto/crm/v1/merchant.proto",
             "./src/proto/crm/v1/seller_profile.proto",
             // svc-workflow
+            "./src/proto/workflow/v1/common.proto",
+            "./src/proto/workflow/v1/instance.proto",
             "./src/proto/workflow/v1/process.proto",
             // svc-geo
             "./src/proto/geo/v1/common.proto",

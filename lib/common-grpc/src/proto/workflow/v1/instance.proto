@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package workflow.v1;
+
+import "workflow/v1/common.proto";
+
+message WorkflowInstanceResponse {
+  string id = 1;
+
+  WorkflowProcessServiceInstanceStatus status = 2;
+
+  string biz_id = 3;
+}

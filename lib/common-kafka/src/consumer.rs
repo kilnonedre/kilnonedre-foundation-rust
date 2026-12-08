@@ -1,8 +1,12 @@
-use std::{future::Future, pin::Pin, time::Duration};
+use std::{
+    future::Future,
+    io::{Error, ErrorKind},
+    pin::Pin,
+    time::Duration,
+};
 
 use futures::StreamExt;
 use kilnonedre_common_web::{util::error::svc_err_internal, ApiError};
-use log::{error, info, warn};
 use rdkafka::{
     consumer::{CommitMode, Consumer, StreamConsumer},
     message::Message,
@@ -55,7 +59,7 @@ where
         .subscribe(topics)
         .map_err(|e| svc_err_internal(e, "Kafka 消费者订阅失败"))?;
 
-    info!("Kafka 消费者订阅成功: topics={:?}", topics);
+    log::info!("Kafka 消费者订阅成功: topics={:?}", topics);
 
     let mut stream = consumer.stream();
 
@@ -63,7 +67,7 @@ where
         let message = match message {
             Ok(message) => message,
             Err(err) => {
-                error!("Kafka 消息读取失败: {}", err);
+                log::error!("Kafka 消息读取失败: {}", err);
                 sleep(RETRY_INTERVAL).await;
                 continue;
             }
@@ -78,31 +82,35 @@ where
 
         let payload = message.payload().ok_or_else(|| {
             svc_err_internal(
-                std::io::Error::new(std::io::ErrorKind::InvalidData, context.clone()),
+                Error::new(ErrorKind::InvalidData, context.clone()),
                 "Kafka 消息内容为空",
             )
         })?;
 
         for attempt in 1..=MAX_ATTEMPTS {
             let data: T = serde_json::from_slice(payload).map_err(|err| {
-                error!("Kafka 消息反序列化失败: {}", context);
+                log::error!("Kafka 消息反序列化失败: {}", context);
                 svc_err_internal(err, "Kafka 消息反序列化失败")
             })?;
 
             match handler(data).await {
                 Ok(()) => break,
                 Err(err) if attempt == MAX_ATTEMPTS => {
-                    error!(
+                    log::error!(
                         "Kafka 消息处理失败，已达到最大处理次数: {}, error={:?}",
-                        context, err,
+                        context,
+                        err,
                     );
 
                     return Err(err);
                 }
                 Err(err) => {
-                    warn!(
+                    log::warn!(
                         "Kafka 消息处理失败，即将重试: {}, attempt={}/{}, error={:?}",
-                        context, attempt, MAX_ATTEMPTS, err,
+                        context,
+                        attempt,
+                        MAX_ATTEMPTS,
+                        err,
                     );
 
                     sleep(RETRY_INTERVAL).await;
@@ -113,7 +121,7 @@ where
         consumer
             .commit_message(&message, CommitMode::Sync)
             .map_err(|err| {
-                error!("Kafka Offset 提交失败: {}", context);
+                log::error!("Kafka Offset 提交失败: {}", context);
                 svc_err_internal(err, "Kafka Offset 提交失败")
             })?;
     }
@@ -160,7 +168,7 @@ where
         .await;
 
         if let Err(err) = result {
-            error!("Kafka 消费者异常退出: topics={:?}, error={:?}", topics, err);
+            log::error!("Kafka 消费者异常退出: topics={:?}, error={:?}", topics, err);
         }
     })
 }

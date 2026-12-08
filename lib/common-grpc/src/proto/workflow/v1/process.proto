@@ -3,96 +3,57 @@ syntax = "proto3";
 package workflow.v1;
 
 import "common/v1/common.proto";
+import "workflow/v1/common.proto";
+import "workflow/v1/instance.proto";
 
 service WorkflowProcessService {
-  // 启动流程
   rpc Start(WorkflowProcessServiceStartRequest) returns (WorkflowProcessServiceStartResponse);
 
-  // 处理流程动作
   rpc Action(WorkflowProcessServiceActionRequest) returns (WorkflowProcessServiceActionResponse);
 
-  // 查询流程列表
-  rpc List(WorkflowProcessServiceListRequest) returns (WorkflowProcessServiceListResponse);
+  rpc BatchReadByBizName(WorkflowProcessServiceBatchReadByBizNameRequest) returns (WorkflowProcessServiceBatchReadByBizNameResponse);
+
+  rpc BatchRead(WorkflowProcessServiceBatchReadRequest) returns (WorkflowProcessServiceBatchReadResponse);
 }
 
-// 启动流程请求
 message WorkflowProcessServiceStartRequest {
-  // 操作上下文
   common.v1.GrpcOperatorContext operator_context = 1;
 
-  // 业务名称
-  string biz_name = 2;
+  WorkflowProcessServiceBizName biz_name = 2;
 
-  // 业务 ID
   string biz_id = 3;
 }
 
-// 启动流程响应
 message WorkflowProcessServiceStartResponse {}
 
-// 处理流程动作请求
 message WorkflowProcessServiceActionRequest {
-  // 操作上下文
   common.v1.GrpcOperatorContext operator_context = 1;
 
-  // 业务名称
-  string biz_name = 2;
+  WorkflowProcessServiceBizName biz_name = 2;
 
-  // 业务 ID
   string biz_id = 3;
 
-  // 操作类型
   WorkflowProcessServiceTaskAction action = 4;
 
-  // 操作意见
   string comment = 5;
 }
 
-// 处理流程动作响应
 message WorkflowProcessServiceActionResponse {
-  // 流程实例状态
   string instance_status = 1;
 }
 
-// 流程任务动作
-enum WorkflowProcessServiceTaskAction {
-  WORKFLOW_PROCESS_SERVICE_TASK_ACTION_UNSPECIFIED = 0;
-  WORKFLOW_PROCESS_SERVICE_TASK_ACTION_APPROVE = 1;
-  WORKFLOW_PROCESS_SERVICE_TASK_ACTION_REJECT = 2;
-  WORKFLOW_PROCESS_SERVICE_TASK_ACTION_CANCEL = 3;
-  WORKFLOW_PROCESS_SERVICE_TASK_ACTION_AUTO_START = 4;
-  WORKFLOW_PROCESS_SERVICE_TASK_ACTION_AUTO_END = 5;
+message WorkflowProcessServiceBatchReadByBizNameRequest {
+  WorkflowProcessServiceBizName biz_name = 1;
 }
 
-// 查询流程列表请求
-message WorkflowProcessServiceListRequest {
-  // 操作上下文
-  common.v1.GrpcOperatorContext operator_context = 1;
-
-  // 页码，从 1 开始
-  uint64 page = 2;
-
-  // 每页数量
-  uint64 size = 3;
-
-  // 业务名称
-  string biz_name = 4;
+message WorkflowProcessServiceBatchReadByBizNameResponse {
+  repeated string biz_ids = 1;
 }
 
-// 查询流程列表响应
-message WorkflowProcessServiceListResponse {
-  // 流程实例 ID 列表
-  repeated string instance_ids = 1;
+message WorkflowProcessServiceBatchReadRequest {
+  WorkflowProcessServiceBizName biz_name = 1;
+}
 
-  // 总数
-  uint64 total = 2;
-
-  // 总页码
-  uint64 total_page = 3;
-
-  // 页码
-  uint64 page = 4;
-
-  // 每页数量
-  uint64 size = 5;
+message WorkflowProcessServiceBatchReadResponse {
+  repeated WorkflowInstanceResponse instances = 1;
 }

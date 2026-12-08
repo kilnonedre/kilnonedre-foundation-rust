@@ -6,8 +6,10 @@ use tonic::{Request, Status};
 use crate::workflow::workflow_process_service_client::WorkflowProcessServiceClient;
 use crate::workflow::{
     WorkflowProcessServiceActionRequest, WorkflowProcessServiceActionResponse,
-    WorkflowProcessServiceListRequest, WorkflowProcessServiceListResponse,
-    WorkflowProcessServiceStartRequest, WorkflowProcessServiceStartResponse,
+    WorkflowProcessServiceBatchReadByBizNameRequest,
+    WorkflowProcessServiceBatchReadByBizNameResponse, WorkflowProcessServiceBatchReadRequest,
+    WorkflowProcessServiceBatchReadResponse, WorkflowProcessServiceStartRequest,
+    WorkflowProcessServiceStartResponse,
 };
 
 static GLOBAL_CLIENT: Lazy<Mutex<Option<GrpcWorkflowProcessClient>>> =
@@ -48,13 +50,23 @@ impl GrpcWorkflowProcessClient {
         Ok(response.into_inner())
     }
 
-    pub async fn list(
-        payload: WorkflowProcessServiceListRequest,
-    ) -> Result<WorkflowProcessServiceListResponse, Status> {
+    pub async fn batch_read(
+        payload: WorkflowProcessServiceBatchReadRequest,
+    ) -> Result<WorkflowProcessServiceBatchReadResponse, Status> {
         let mut lock = GLOBAL_CLIENT.lock().await;
         let client = lock.as_mut().unwrap();
         let request = Request::new(payload);
-        let response = client.inner.list(request).await?;
+        let response = client.inner.batch_read(request).await?;
+        Ok(response.into_inner())
+    }
+
+    pub async fn batch_read_by_biz_name(
+        payload: WorkflowProcessServiceBatchReadByBizNameRequest,
+    ) -> Result<WorkflowProcessServiceBatchReadByBizNameResponse, Status> {
+        let mut lock = GLOBAL_CLIENT.lock().await;
+        let client = lock.as_mut().unwrap();
+        let request = Request::new(payload);
+        let response = client.inner.batch_read_by_biz_name(request).await?;
         Ok(response.into_inner())
     }
 }

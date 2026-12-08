@@ -37,6 +37,9 @@ pub use model::{
     page_req,
     response_list_t::{PageInfo, ResponseListT},
     response_t::{ListResp, ResponseT},
+    workflow_model::instance_model::{
+        WorkflowAggregateInstanceModel, WorkflowCompositeInstanceModel, WorkflowInstanceReq,
+    },
 };
 pub use r#enum::{
     approval_action_status::ApprovalActionStatus,
@@ -49,7 +52,7 @@ pub use r#enum::{
     map_provider::*,
     operator_type::*,
     order_type::*,
-    workflow_enum::{instance_status::InstanceStatus, task_action::*, task_status::TaskStatus},
+    workflow_enum::{instance_status::*, task_action::*, task_status::TaskStatus},
 };
 pub use snapshot::{
     common_snap::CommonSnap,
