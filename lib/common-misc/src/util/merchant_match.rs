@@ -34,3 +34,7 @@ pub fn batch_ensure_merchant_match(
 pub fn is_super_admin(operator_context: &OperatorContext) -> bool {
     operator_context.operator_type == OperatorType::Admin && operator_context.merchant_id == *SYS_ID
 }
+
+pub fn resolve_merchant_id(operator_context: &OperatorContext, merchant_id: &Option<Uuid>) -> Uuid {
+    merchant_id.unwrap_or(operator_context.merchant_id)
+}
