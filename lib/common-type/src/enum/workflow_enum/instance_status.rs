@@ -1,7 +1,7 @@
 use std::str::FromStr;
 
 use kilnonedre_common_grpc::{
-    util::error::grpc_err_internal_msg, workflow::WorkflowProcessServiceInstanceStatus,
+    util::error::grpc_err_internal_msg, workflow::GrpcWorkflowInstanceStatus,
 };
 use kilnonedre_common_web::{util::error::svc_err_internal_msg, ApiError};
 use sea_orm::entity::prelude::*;
@@ -56,7 +56,7 @@ impl FromStr for InstanceStatus {
     }
 }
 
-impl From<InstanceStatus> for WorkflowProcessServiceInstanceStatus {
+impl From<InstanceStatus> for GrpcWorkflowInstanceStatus {
     fn from(value: InstanceStatus) -> Self {
         match value {
             InstanceStatus::Running => Self::Running,
@@ -67,25 +67,23 @@ impl From<InstanceStatus> for WorkflowProcessServiceInstanceStatus {
     }
 }
 
-impl TryFrom<WorkflowProcessServiceInstanceStatus> for InstanceStatus {
+impl TryFrom<GrpcWorkflowInstanceStatus> for InstanceStatus {
     type Error = String;
 
-    fn try_from(value: WorkflowProcessServiceInstanceStatus) -> Result<Self, Self::Error> {
+    fn try_from(value: GrpcWorkflowInstanceStatus) -> Result<Self, Self::Error> {
         match value {
-            WorkflowProcessServiceInstanceStatus::Running => Ok(Self::Running),
-            WorkflowProcessServiceInstanceStatus::Completed => Ok(Self::Completed),
-            WorkflowProcessServiceInstanceStatus::Rejected => Ok(Self::Rejected),
-            WorkflowProcessServiceInstanceStatus::Cancelled => Ok(Self::Cancelled),
-            WorkflowProcessServiceInstanceStatus::Unspecified => {
-                Err("instance_status 未指定".to_string())
-            }
+            GrpcWorkflowInstanceStatus::Running => Ok(Self::Running),
+            GrpcWorkflowInstanceStatus::Completed => Ok(Self::Completed),
+            GrpcWorkflowInstanceStatus::Rejected => Ok(Self::Rejected),
+            GrpcWorkflowInstanceStatus::Cancelled => Ok(Self::Cancelled),
+            GrpcWorkflowInstanceStatus::Unspecified => Err("instance_status 未指定".to_string()),
         }
     }
 }
 
 impl From<InstanceStatus> for i32 {
     fn from(value: InstanceStatus) -> Self {
-        WorkflowProcessServiceInstanceStatus::from(value) as i32
+        GrpcWorkflowInstanceStatus::from(value) as i32
     }
 }
 
@@ -93,7 +91,7 @@ impl TryFrom<i32> for InstanceStatus {
     type Error = String;
 
     fn try_from(value: i32) -> Result<Self, Self::Error> {
-        let grpc_value = WorkflowProcessServiceInstanceStatus::try_from(value)
+        let grpc_value = GrpcWorkflowInstanceStatus::try_from(value)
             .map_err(|_| format!("非法 instance_status: {value}"))?;
 
         grpc_value.try_into()
@@ -108,16 +106,12 @@ pub fn grpc_to_instance_status(value: i32) -> Result<InstanceStatus, Status> {
     InstanceStatus::try_from(value).map_err(|e| grpc_err_internal_msg(&e))
 }
 
-pub fn svc_to_grpc_instance_status(
-    value: i32,
-) -> Result<WorkflowProcessServiceInstanceStatus, ApiError> {
-    WorkflowProcessServiceInstanceStatus::try_from(value)
+pub fn svc_to_grpc_instance_status(value: i32) -> Result<GrpcWorkflowInstanceStatus, ApiError> {
+    GrpcWorkflowInstanceStatus::try_from(value)
         .map_err(|_| svc_err_internal_msg(&format!("非法 instance_status: {}", value)))
 }
 
-pub fn grpc_to_grpc_instance_status(
-    value: i32,
-) -> Result<WorkflowProcessServiceInstanceStatus, Status> {
-    WorkflowProcessServiceInstanceStatus::try_from(value)
+pub fn grpc_to_grpc_instance_status(value: i32) -> Result<GrpcWorkflowInstanceStatus, Status> {
+    GrpcWorkflowInstanceStatus::try_from(value)
         .map_err(|_| grpc_err_internal_msg(&format!("非法 instance_status: {}", value)))
 }

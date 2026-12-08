@@ -6,54 +6,54 @@ import "common/v1/common.proto";
 import "workflow/v1/common.proto";
 import "workflow/v1/instance.proto";
 
-service WorkflowProcessService {
-  rpc Start(WorkflowProcessServiceStartRequest) returns (WorkflowProcessServiceStartResponse);
+service GrpcWorkflowProcessService {
+  rpc Start(GrpcWorkflowProcessServiceStartRequest) returns (GrpcWorkflowProcessServiceStartResponse);
 
-  rpc Action(WorkflowProcessServiceActionRequest) returns (WorkflowProcessServiceActionResponse);
+  rpc Action(GrpcWorkflowProcessServiceActionRequest) returns (GrpcWorkflowProcessServiceActionResponse);
 
-  rpc BatchReadByBizName(WorkflowProcessServiceBatchReadByBizNameRequest) returns (WorkflowProcessServiceBatchReadByBizNameResponse);
+  rpc BatchReadByBizName(GrpcWorkflowProcessServiceBatchReadByBizNameRequest) returns (GrpcWorkflowProcessServiceBatchReadByBizNameResponse);
 
-  rpc BatchRead(WorkflowProcessServiceBatchReadRequest) returns (WorkflowProcessServiceBatchReadResponse);
+  rpc BatchRead(GrpcWorkflowProcessServiceBatchReadRequest) returns (GrpcWorkflowProcessServiceBatchReadResponse);
 }
 
-message WorkflowProcessServiceStartRequest {
+message GrpcWorkflowProcessServiceStartRequest {
   common.v1.GrpcOperatorContext operator_context = 1;
 
-  WorkflowProcessServiceBizName biz_name = 2;
+  GrpcWorkflowBizName biz_name = 2;
 
   string biz_id = 3;
 }
 
-message WorkflowProcessServiceStartResponse {}
+message GrpcWorkflowProcessServiceStartResponse {}
 
-message WorkflowProcessServiceActionRequest {
+message GrpcWorkflowProcessServiceActionRequest {
   common.v1.GrpcOperatorContext operator_context = 1;
 
-  WorkflowProcessServiceBizName biz_name = 2;
+  GrpcWorkflowBizName biz_name = 2;
 
   string biz_id = 3;
 
-  WorkflowProcessServiceTaskAction action = 4;
+  GrpcWorkflowTaskAction action = 4;
 
   string comment = 5;
 }
 
-message WorkflowProcessServiceActionResponse {
+message GrpcWorkflowProcessServiceActionResponse {
   string instance_status = 1;
 }
 
-message WorkflowProcessServiceBatchReadByBizNameRequest {
-  WorkflowProcessServiceBizName biz_name = 1;
+message GrpcWorkflowProcessServiceBatchReadByBizNameRequest {
+  GrpcWorkflowBizName biz_name = 1;
 }
 
-message WorkflowProcessServiceBatchReadByBizNameResponse {
+message GrpcWorkflowProcessServiceBatchReadByBizNameResponse {
   repeated string biz_ids = 1;
 }
 
-message WorkflowProcessServiceBatchReadRequest {
-  WorkflowProcessServiceBizName biz_name = 1;
+message GrpcWorkflowProcessServiceBatchReadRequest {
+  GrpcWorkflowBizName biz_name = 1;
 }
 
-message WorkflowProcessServiceBatchReadResponse {
-  repeated WorkflowInstanceResponse instances = 1;
+message GrpcWorkflowProcessServiceBatchReadResponse {
+  repeated GrpcWorkflowInstanceResponse instances = 1;
 }

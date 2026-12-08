@@ -1,7 +1,7 @@
 use std::str::FromStr;
 
 use kilnonedre_common_grpc::{
-    util::error::grpc_err_internal_msg, workflow::WorkflowProcessServiceTaskAction,
+    util::error::grpc_err_internal_msg, workflow::GrpcWorkflowTaskAction,
 };
 use kilnonedre_common_web::{util::error::svc_err_internal_msg, ApiError};
 use sea_orm::entity::prelude::*;
@@ -61,7 +61,7 @@ impl FromStr for TaskAction {
     }
 }
 
-impl From<TaskAction> for WorkflowProcessServiceTaskAction {
+impl From<TaskAction> for GrpcWorkflowTaskAction {
     fn from(value: TaskAction) -> Self {
         match value {
             TaskAction::Approve => Self::Approve,
@@ -73,24 +73,24 @@ impl From<TaskAction> for WorkflowProcessServiceTaskAction {
     }
 }
 
-impl TryFrom<WorkflowProcessServiceTaskAction> for TaskAction {
+impl TryFrom<GrpcWorkflowTaskAction> for TaskAction {
     type Error = String;
 
-    fn try_from(value: WorkflowProcessServiceTaskAction) -> Result<Self, Self::Error> {
+    fn try_from(value: GrpcWorkflowTaskAction) -> Result<Self, Self::Error> {
         match value {
-            WorkflowProcessServiceTaskAction::Approve => Ok(Self::Approve),
-            WorkflowProcessServiceTaskAction::Reject => Ok(Self::Reject),
-            WorkflowProcessServiceTaskAction::Cancel => Ok(Self::Cancel),
-            WorkflowProcessServiceTaskAction::AutoStart => Ok(Self::AutoStart),
-            WorkflowProcessServiceTaskAction::AutoEnd => Ok(Self::AutoEnd),
-            WorkflowProcessServiceTaskAction::Unspecified => Err("task_action 未指定".to_string()),
+            GrpcWorkflowTaskAction::Approve => Ok(Self::Approve),
+            GrpcWorkflowTaskAction::Reject => Ok(Self::Reject),
+            GrpcWorkflowTaskAction::Cancel => Ok(Self::Cancel),
+            GrpcWorkflowTaskAction::AutoStart => Ok(Self::AutoStart),
+            GrpcWorkflowTaskAction::AutoEnd => Ok(Self::AutoEnd),
+            GrpcWorkflowTaskAction::Unspecified => Err("task_action 未指定".to_string()),
         }
     }
 }
 
 impl From<TaskAction> for i32 {
     fn from(value: TaskAction) -> Self {
-        WorkflowProcessServiceTaskAction::from(value) as i32
+        GrpcWorkflowTaskAction::from(value) as i32
     }
 }
 
@@ -98,7 +98,7 @@ impl TryFrom<i32> for TaskAction {
     type Error = String;
 
     fn try_from(value: i32) -> Result<Self, Self::Error> {
-        let grpc_value = WorkflowProcessServiceTaskAction::try_from(value)
+        let grpc_value = GrpcWorkflowTaskAction::try_from(value)
             .map_err(|_| format!("非法 task_action: {value}"))?;
 
         grpc_value.try_into()
@@ -113,12 +113,12 @@ pub fn grpc_to_task_action(value: i32) -> Result<TaskAction, Status> {
     TaskAction::try_from(value).map_err(|e| grpc_err_internal_msg(&e))
 }
 
-pub fn svc_to_grpc_task_action(value: i32) -> Result<WorkflowProcessServiceTaskAction, ApiError> {
-    WorkflowProcessServiceTaskAction::try_from(value)
+pub fn svc_to_grpc_task_action(value: i32) -> Result<GrpcWorkflowTaskAction, ApiError> {
+    GrpcWorkflowTaskAction::try_from(value)
         .map_err(|_| svc_err_internal_msg(&format!("非法 task_action: {}", value)))
 }
 
-pub fn grpc_to_grpc_task_action(value: i32) -> Result<WorkflowProcessServiceTaskAction, Status> {
-    WorkflowProcessServiceTaskAction::try_from(value)
+pub fn grpc_to_grpc_task_action(value: i32) -> Result<GrpcWorkflowTaskAction, Status> {
+    GrpcWorkflowTaskAction::try_from(value)
         .map_err(|_| grpc_err_internal_msg(&format!("非法 task_action: {}", value)))
 }
