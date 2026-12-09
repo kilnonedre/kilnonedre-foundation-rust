@@ -4,6 +4,28 @@ package workflow.v1;
 
 import "workflow/v1/common.proto";
 
+service GrpcWorkflowInstanceService {
+  rpc Read(GrpcWorkflowInstanceServiceReadRequest) returns (GrpcWorkflowInstanceServiceReadResponse);
+
+  rpc BatchRead(GrpcWorkflowInstanceServiceBatchReadRequest) returns (GrpcWorkflowInstanceServiceBatchReadResponse);
+}
+
+message GrpcWorkflowInstanceServiceReadRequest {
+  string id = 1;
+}
+
+message GrpcWorkflowInstanceServiceReadResponse {
+  GrpcWorkflowInstanceResponse instance = 1;
+}
+
+message GrpcWorkflowInstanceServiceBatchReadRequest {
+  repeated string ids = 1;
+}
+
+message GrpcWorkflowInstanceServiceBatchReadResponse {
+  repeated GrpcWorkflowInstanceResponse instances = 1;
+}
+
 message GrpcWorkflowInstanceResponse {
   string id = 1;
 
