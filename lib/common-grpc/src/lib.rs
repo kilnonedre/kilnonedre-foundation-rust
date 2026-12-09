@@ -7,7 +7,7 @@ pub use client::{
         seller_profile::GrpcCrmSellerProfileClient,
     },
     geo::location::GrpcGeoLocationClient,
-    workflow::process::GrpcWorkflowProcessClient,
+    workflow::{instance::GrpcWorkflowInstanceClient, process::GrpcWorkflowProcessClient},
 };
 
 pub mod util;
