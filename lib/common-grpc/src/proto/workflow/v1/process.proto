@@ -35,7 +35,9 @@ message GrpcWorkflowProcessServiceBatchReadByBizNameResponse {
 }
 
 message GrpcWorkflowProcessServiceBatchReadRequest {
-  repeated GrpcWorkflowProcessServiceBatchReadPayload payloads = 1;
+  common.v1.GrpcOperatorContext operator_context = 1;
+
+  repeated GrpcWorkflowProcessServiceBatchReadPayload payloads = 2;
 }
 
 message GrpcWorkflowProcessServiceBatchReadResponse {
