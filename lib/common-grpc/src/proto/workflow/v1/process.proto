@@ -9,8 +9,6 @@ import "workflow/v1/instance.proto";
 service GrpcWorkflowProcessService {
   rpc Start(GrpcWorkflowProcessServiceStartRequest) returns (GrpcWorkflowProcessServiceStartResponse);
 
-  rpc Action(GrpcWorkflowProcessServiceActionRequest) returns (GrpcWorkflowProcessServiceActionResponse);
-
   rpc BatchReadByBizName(GrpcWorkflowProcessServiceBatchReadByBizNameRequest) returns (GrpcWorkflowProcessServiceBatchReadByBizNameResponse);
 
   rpc BatchRead(GrpcWorkflowProcessServiceBatchReadRequest) returns (GrpcWorkflowProcessServiceBatchReadResponse);
@@ -24,21 +22,7 @@ message GrpcWorkflowProcessServiceStartRequest {
   string biz_id = 3;
 }
 
-message GrpcWorkflowProcessServiceStartResponse {}
-
-message GrpcWorkflowProcessServiceActionRequest {
-  common.v1.GrpcOperatorContext operator_context = 1;
-
-  GrpcWorkflowBizName biz_name = 2;
-
-  string biz_id = 3;
-
-  GrpcWorkflowTaskAction action = 4;
-
-  string comment = 5;
-}
-
-message GrpcWorkflowProcessServiceActionResponse {
+message GrpcWorkflowProcessServiceStartResponse {
   GrpcWorkflowInstanceStatus instance_status = 1;
 }
 

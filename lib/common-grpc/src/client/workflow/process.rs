@@ -5,7 +5,6 @@ use tonic::{Request, Status};
 
 use crate::workflow::grpc_workflow_process_service_client::GrpcWorkflowProcessServiceClient;
 use crate::workflow::{
-    GrpcWorkflowProcessServiceActionRequest, GrpcWorkflowProcessServiceActionResponse,
     GrpcWorkflowProcessServiceBatchReadByBizNameRequest,
     GrpcWorkflowProcessServiceBatchReadByBizNameResponse,
     GrpcWorkflowProcessServiceBatchReadRequest, GrpcWorkflowProcessServiceBatchReadResponse,
@@ -37,16 +36,6 @@ impl GrpcWorkflowProcessClient {
         let client = lock.as_mut().unwrap();
         let request = Request::new(payload);
         let response = client.inner.start(request).await?;
-        Ok(response.into_inner())
-    }
-
-    pub async fn action(
-        payload: GrpcWorkflowProcessServiceActionRequest,
-    ) -> Result<GrpcWorkflowProcessServiceActionResponse, Status> {
-        let mut lock = GLOBAL_CLIENT.lock().await;
-        let client = lock.as_mut().unwrap();
-        let request = Request::new(payload);
-        let response = client.inner.action(request).await?;
         Ok(response.into_inner())
     }
 
