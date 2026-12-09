@@ -51,9 +51,15 @@ message GrpcWorkflowProcessServiceBatchReadByBizNameResponse {
 }
 
 message GrpcWorkflowProcessServiceBatchReadRequest {
-  repeated GrpcWorkflowBizName biz_names = 1;
+  repeated GrpcWorkflowProcessServiceBatchReadPayload payloads = 1;
 }
 
 message GrpcWorkflowProcessServiceBatchReadResponse {
   repeated GrpcWorkflowInstanceResponse instances = 1;
+}
+
+message GrpcWorkflowProcessServiceBatchReadPayload {
+  GrpcWorkflowBizName biz_name = 1;
+
+  string biz_id = 2;
 }
