@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package workflow.v1;
 
+import "common/v1/common.proto";
 import "workflow/v1/common.proto";
 
 service GrpcWorkflowInstanceService {
@@ -11,7 +12,9 @@ service GrpcWorkflowInstanceService {
 }
 
 message GrpcWorkflowInstanceServiceReadRequest {
-  string id = 1;
+  common.v1.GrpcOperatorContext operator_context = 1;
+
+  string id = 2;
 }
 
 message GrpcWorkflowInstanceServiceReadResponse {
@@ -19,7 +22,9 @@ message GrpcWorkflowInstanceServiceReadResponse {
 }
 
 message GrpcWorkflowInstanceServiceBatchReadRequest {
-  repeated string ids = 1;
+  common.v1.GrpcOperatorContext operator_context = 1;
+
+  repeated string ids = 2;
 }
 
 message GrpcWorkflowInstanceServiceBatchReadResponse {
@@ -34,4 +39,8 @@ message GrpcWorkflowInstanceResponse {
   GrpcWorkflowBizName biz_name = 3;
 
   string biz_id = 4;
+
+  bool can_cancel = 5;
+
+  bool can_approve = 6;
 }

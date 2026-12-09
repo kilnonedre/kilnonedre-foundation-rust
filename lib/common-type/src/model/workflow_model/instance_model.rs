@@ -11,7 +11,7 @@ pub struct WorkflowInstanceModel {
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
     pub id: Uuid,
 
-    // 状态
+    /// 状态
     #[schema(example = "Running")]
     pub status: InstanceStatus,
 
@@ -22,6 +22,14 @@ pub struct WorkflowInstanceModel {
     /// 业务 ID
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
     pub biz_id: Uuid,
+
+    /// 是否可撤销
+    #[schema(example = true)]
+    pub can_cancel: bool,
+
+    /// 是否可审批
+    #[schema(example = true)]
+    pub can_approve: bool,
 }
 
 #[derive(Debug, Serialize, ToSchema, Clone, Deserialize)]
@@ -31,7 +39,7 @@ pub struct WorkflowCompositeInstanceModel {
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
     pub id: Uuid,
 
-    // 状态
+    /// 状态
     #[schema(example = "Running")]
     pub status: InstanceStatus,
 
@@ -42,6 +50,14 @@ pub struct WorkflowCompositeInstanceModel {
     /// 业务 ID
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
     pub biz_id: Uuid,
+
+    /// 是否可撤销
+    #[schema(example = true)]
+    pub can_cancel: bool,
+
+    /// 是否可审批
+    #[schema(example = true)]
+    pub can_approve: bool,
 }
 
 #[derive(Debug, Serialize, ToSchema, Clone, Deserialize)]
@@ -51,7 +67,7 @@ pub struct WorkflowAggregateInstanceModel {
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
     pub id: Uuid,
 
-    // 状态
+    /// 状态
     #[schema(example = "Running")]
     pub status: InstanceStatus,
 
@@ -62,4 +78,12 @@ pub struct WorkflowAggregateInstanceModel {
     /// 业务 ID
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
     pub biz_id: Uuid,
+
+    /// 是否可撤销
+    #[schema(example = true)]
+    pub can_cancel: bool,
+
+    /// 是否可审批
+    #[schema(example = true)]
+    pub can_approve: bool,
 }
