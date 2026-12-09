@@ -39,7 +39,7 @@ message GrpcWorkflowProcessServiceActionRequest {
 }
 
 message GrpcWorkflowProcessServiceActionResponse {
-  string instance_status = 1;
+  GrpcWorkflowInstanceStatus instance_status = 1;
 }
 
 message GrpcWorkflowProcessServiceBatchReadByBizNameRequest {
