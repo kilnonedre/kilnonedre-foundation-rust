@@ -3,7 +3,17 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 #[derive(
-    Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, DeriveActiveEnum, EnumIter, ToSchema,
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    DeriveActiveEnum,
+    EnumIter,
+    ToSchema,
+    Hash,
 )]
 #[sea_orm(rs_type = "String", db_type = "Enum", enum_name = "task_status")]
 #[serde(rename_all = "UPPERCASE")]
