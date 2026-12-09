@@ -31,5 +31,7 @@ message GrpcWorkflowInstanceResponse {
 
   GrpcWorkflowInstanceStatus status = 2;
 
-  string biz_id = 3;
+  GrpcWorkflowBizName biz_name = 3;
+
+  string biz_id = 4;
 }

@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::InstanceStatus;
+use crate::{r#enum::workflow_enum::workflow_biz_name::WorkflowBizName, InstanceStatus};
 
 #[derive(Debug, Serialize, ToSchema, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -14,6 +14,10 @@ pub struct WorkflowInstanceModel {
     // 状态
     #[schema(example = "Running")]
     pub status: InstanceStatus,
+
+    /// 业务名称
+    #[schema(example = "TradeOrder")]
+    pub biz_name: WorkflowBizName,
 
     /// 业务 ID
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
@@ -31,6 +35,10 @@ pub struct WorkflowCompositeInstanceModel {
     #[schema(example = "Running")]
     pub status: InstanceStatus,
 
+    /// 业务名称
+    #[schema(example = "TradeOrder")]
+    pub biz_name: WorkflowBizName,
+
     /// 业务 ID
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
     pub biz_id: Uuid,
@@ -46,6 +54,10 @@ pub struct WorkflowAggregateInstanceModel {
     // 状态
     #[schema(example = "Running")]
     pub status: InstanceStatus,
+
+    /// 业务名称
+    #[schema(example = "TradeOrder")]
+    pub biz_name: WorkflowBizName,
 
     /// 业务 ID
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]

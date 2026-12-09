@@ -52,7 +52,9 @@ pub use r#enum::{
     map_provider::*,
     operator_type::*,
     order_type::*,
-    workflow_enum::{instance_status::*, task_action::*, task_status::TaskStatus},
+    workflow_enum::{
+        instance_status::*, task_action::*, task_status::TaskStatus, workflow_biz_name::*,
+    },
 };
 pub use snapshot::{
     common_snap::CommonSnap,
