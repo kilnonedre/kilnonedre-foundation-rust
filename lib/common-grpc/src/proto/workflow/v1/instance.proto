@@ -34,13 +34,15 @@ message GrpcWorkflowInstanceServiceBatchReadResponse {
 message GrpcWorkflowInstanceResponse {
   string id = 1;
 
-  GrpcWorkflowInstanceStatus status = 2;
+  string merchant_id = 2;
 
-  GrpcWorkflowBizName biz_name = 3;
+  GrpcWorkflowInstanceStatus status = 3;
 
-  string biz_id = 4;
+  GrpcWorkflowBizName biz_name = 4;
 
-  bool can_cancel = 5;
+  string biz_id = 5;
 
-  bool can_approve = 6;
+  bool can_cancel = 6;
+
+  bool can_approve = 7;
 }

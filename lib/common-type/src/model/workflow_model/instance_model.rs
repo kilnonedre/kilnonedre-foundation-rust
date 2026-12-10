@@ -2,7 +2,10 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::{r#enum::workflow_enum::workflow_biz_name::WorkflowBizName, InstanceStatus};
+use crate::{
+    r#enum::workflow_enum::workflow_biz_name::WorkflowBizName, CrmAggregateMerchantModel,
+    CrmCompositeMerchantModel, InstanceStatus,
+};
 
 #[derive(Debug, Serialize, ToSchema, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -10,6 +13,10 @@ pub struct WorkflowInstanceModel {
     /// ID
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
     pub id: Uuid,
+
+    /// 租户 ID
+    #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
+    pub merchant_id: Uuid,
 
     /// 状态
     #[schema(example = "Running")]
@@ -39,6 +46,9 @@ pub struct WorkflowCompositeInstanceModel {
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
     pub id: Uuid,
 
+    /// 租户
+    pub merchant: CrmCompositeMerchantModel,
+
     /// 状态
     #[schema(example = "Running")]
     pub status: InstanceStatus,
@@ -66,6 +76,9 @@ pub struct WorkflowAggregateInstanceModel {
     /// ID
     #[schema(example = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx")]
     pub id: Uuid,
+
+    /// 租户
+    pub merchant: CrmAggregateMerchantModel,
 
     /// 状态
     #[schema(example = "Running")]
