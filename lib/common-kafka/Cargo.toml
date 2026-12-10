@@ -5,6 +5,7 @@ version.workspace = true
 
 [dependencies]
 kilnonedre-common-web = { workspace = true }
+kilnonedre-common-grpc = { workspace = true }
 
 rdkafka = { workspace = true }
 log = { workspace = true }
@@ -13,3 +14,4 @@ serde_json = { workspace = true }
 futures = { workspace = true }
 tokio = { workspace = true }
 sea-orm = { workspace = true }
+tonic = { workspace = true }

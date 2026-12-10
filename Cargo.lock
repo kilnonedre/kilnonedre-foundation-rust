@@ -2191,6 +2191,7 @@ name = "kilnonedre-common-kafka"
 version = "0.1.0"
 dependencies = [
  "futures",
+ "kilnonedre-common-grpc",
  "kilnonedre-common-web",
  "log",
  "rdkafka",
@@ -2198,6 +2199,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+ "tonic",
 ]
 
 [[package]]

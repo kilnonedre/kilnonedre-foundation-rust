@@ -1,11 +1,13 @@
 use std::time::Duration;
 
+use kilnonedre_common_grpc::util::error::grpc_err_internal;
 use kilnonedre_common_web::{util::error::svc_err_internal, ApiError};
 use rdkafka::{
     producer::{FutureProducer, FutureRecord},
     ClientConfig,
 };
 use serde::Serialize;
+use tonic::Status;
 
 /// Kafka 生产者
 pub type KafkaProducer = FutureProducer;
@@ -61,4 +63,18 @@ where
     );
 
     Ok(())
+}
+
+pub async fn grpc_send_json<T>(
+    producer: &KafkaProducer,
+    topic: &str,
+    key: &str,
+    payload: &T,
+) -> Result<(), Status>
+where
+    T: Serialize,
+{
+    send_json(producer, topic, key, payload)
+        .await
+        .map_err(|e| grpc_err_internal(e, "Kafka 消息发送失败"))
 }
