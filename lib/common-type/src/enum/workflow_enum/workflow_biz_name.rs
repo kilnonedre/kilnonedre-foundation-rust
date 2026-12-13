@@ -26,6 +26,10 @@ pub enum WorkflowBizName {
     /// 订单
     #[sea_orm(string_value = "TRADE_ORDER")]
     TradeOrder,
+
+    /// 采购订单
+    #[sea_orm(string_value = "PROCUREMENT_PURCHASE_ORDER")]
+    ProcurementPurchaseOrder,
 }
 
 impl FromStr for WorkflowBizName {
@@ -34,6 +38,7 @@ impl FromStr for WorkflowBizName {
     fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value {
             "TRADE_ORDER" => Ok(Self::TradeOrder),
+            "PROCUREMENT_PURCHASE_ORDER" => Ok(Self::ProcurementPurchaseOrder),
             _ => Err(format!("非法 workflow_biz_name: {value}")),
         }
     }
@@ -43,6 +48,7 @@ impl From<WorkflowBizName> for GrpcWorkflowBizName {
     fn from(value: WorkflowBizName) -> Self {
         match value {
             WorkflowBizName::TradeOrder => Self::TradeOrder,
+            WorkflowBizName::ProcurementPurchaseOrder => Self::ProcurementPurchaseOrder,
         }
     }
 }
@@ -53,6 +59,7 @@ impl TryFrom<GrpcWorkflowBizName> for WorkflowBizName {
     fn try_from(value: GrpcWorkflowBizName) -> Result<Self, Self::Error> {
         match value {
             GrpcWorkflowBizName::TradeOrder => Ok(Self::TradeOrder),
+            GrpcWorkflowBizName::ProcurementPurchaseOrder => Ok(Self::ProcurementPurchaseOrder),
             GrpcWorkflowBizName::Unspecified => Err("workflow_biz_name 未指定".to_string()),
         }
     }
@@ -76,19 +83,19 @@ impl TryFrom<i32> for WorkflowBizName {
 }
 
 pub fn svc_to_workflow_biz_name(value: &i32) -> Result<WorkflowBizName, ApiError> {
-    WorkflowBizName::try_from(value.clone()).map_err(|e| svc_err_internal_msg(&e))
+    WorkflowBizName::try_from(*value).map_err(|e| svc_err_internal_msg(&e))
 }
 
 pub fn grpc_to_workflow_biz_name(value: &i32) -> Result<WorkflowBizName, Status> {
-    WorkflowBizName::try_from(value.clone()).map_err(|e| grpc_err_internal_msg(&e))
+    WorkflowBizName::try_from(*value).map_err(|e| grpc_err_internal_msg(&e))
 }
 
 pub fn svc_to_grpc_workflow_biz_name(value: &i32) -> Result<GrpcWorkflowBizName, ApiError> {
-    GrpcWorkflowBizName::try_from(value.clone())
-        .map_err(|_| svc_err_internal_msg(&format!("非法 workflow_biz_name: {}", value)))
+    GrpcWorkflowBizName::try_from(*value)
+        .map_err(|_| svc_err_internal_msg(&format!("非法 workflow_biz_name: {value}")))
 }
 
 pub fn grpc_to_grpc_workflow_biz_name(value: &i32) -> Result<GrpcWorkflowBizName, Status> {
-    GrpcWorkflowBizName::try_from(value.clone())
-        .map_err(|_| grpc_err_internal_msg(&format!("非法 workflow_biz_name: {}", value)))
+    GrpcWorkflowBizName::try_from(*value)
+        .map_err(|_| grpc_err_internal_msg(&format!("非法 workflow_biz_name: {value}")))
 }
