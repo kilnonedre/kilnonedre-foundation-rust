@@ -8,6 +8,7 @@ use rdkafka::{
 };
 use serde::Serialize;
 use tonic::Status;
+use uuid::Uuid;
 
 /// Kafka 生产者
 pub type KafkaProducer = FutureProducer;
@@ -37,20 +38,28 @@ pub fn build_producer(bootstrap_servers: &str) -> Result<KafkaProducer, ApiError
 pub async fn send_json<T>(
     producer: &KafkaProducer,
     topic: &str,
-    key: &str,
-    payload: &T,
+    id: &Uuid,
+    payload: &Option<T>,
 ) -> Result<(), ApiError>
 where
     T: Serialize,
 {
-    let body =
-        serde_json::to_string(payload).map_err(|e| svc_err_internal(e, "JSON 序列化失败"))?;
+    let body = payload
+        .as_ref()
+        .map(serde_json::to_string)
+        .transpose()
+        .map_err(|e| svc_err_internal(e, "JSON 序列化失败"))?;
+
+    let key = id.to_string();
+
+    let mut record = FutureRecord::<str, str>::to(topic).key(&key);
+
+    if let Some(body) = body.as_deref() {
+        record = record.payload(body);
+    }
 
     let delivery = producer
-        .send(
-            FutureRecord::to(topic).key(key).payload(&body),
-            Duration::from_secs(5),
-        )
+        .send(record, Duration::from_secs(5))
         .await
         .map_err(|(e, _)| svc_err_internal(e, "Kafka 消息发送失败"))?;
 
@@ -65,16 +74,17 @@ where
     Ok(())
 }
 
+/// 发送 JSON 消息（gRPC）
 pub async fn grpc_send_json<T>(
     producer: &KafkaProducer,
     topic: &str,
-    key: &str,
-    payload: &T,
+    id: &Uuid,
+    payload: &Option<T>,
 ) -> Result<(), Status>
 where
     T: Serialize,
 {
-    send_json(producer, topic, key, payload)
+    send_json(producer, topic, id, payload)
         .await
         .map_err(|e| grpc_err_internal(e, "Kafka 消息发送失败"))
 }

@@ -15,6 +15,7 @@ use rdkafka::{
 use sea_orm::{DatabaseConnection, DatabaseTransaction};
 use serde::de::DeserializeOwned;
 use tokio::{task::JoinHandle, time::sleep};
+use uuid::Uuid;
 
 use crate::util::db_transaction::db_job_transaction;
 
@@ -52,7 +53,7 @@ pub async fn subscribe_json<T, F, Fut>(
 ) -> Result<(), ApiError>
 where
     T: DeserializeOwned + Send + 'static,
-    F: Fn(T) -> Fut + Send + Sync + 'static,
+    F: Fn(Uuid, Option<T>) -> Fut + Send + Sync + 'static,
     Fut: Future<Output = Result<(), ApiError>> + Send,
 {
     consumer
@@ -80,20 +81,33 @@ where
             message.offset(),
         );
 
-        let payload = message.payload().ok_or_else(|| {
-            svc_err_internal(
-                Error::new(ErrorKind::InvalidData, context.clone()),
-                "Kafka 消息内容为空",
-            )
-        })?;
-
-        for attempt in 1..=MAX_ATTEMPTS {
-            let data: T = serde_json::from_slice(payload).map_err(|err| {
-                log::error!("Kafka 消息反序列化失败: {}", context);
-                svc_err_internal(err, "Kafka 消息反序列化失败")
+        let key = message
+            .key_view::<str>()
+            .transpose()
+            .map_err(|err| svc_err_internal(err, "Kafka 消息 Key 解析失败"))?
+            .ok_or_else(|| {
+                svc_err_internal(
+                    Error::new(ErrorKind::InvalidData, context.clone()),
+                    "Kafka 消息 Key 为空",
+                )
             })?;
 
-            match handler(data).await {
+        let id = Uuid::parse_str(key)
+            .map_err(|err| svc_err_internal(err, "Kafka 消息 Key 不是有效的 UUID"))?;
+
+        let payload = message.payload();
+
+        for attempt in 1..=MAX_ATTEMPTS {
+            let data: Option<T> =
+                payload
+                    .map(serde_json::from_slice)
+                    .transpose()
+                    .map_err(|err| {
+                        log::error!("Kafka 消息反序列化失败: {}", context);
+                        svc_err_internal(err, "Kafka 消息反序列化失败")
+                    })?;
+
+            match handler(id, data).await {
                 Ok(()) => break,
                 Err(err) if attempt == MAX_ATTEMPTS => {
                     log::error!(
@@ -141,7 +155,8 @@ where
     T: DeserializeOwned + Send + 'static,
     F: for<'a> Fn(
             &'a DatabaseTransaction,
-            T,
+            Uuid,
+            Option<T>,
         ) -> Pin<Box<dyn Future<Output = Result<(), ApiError>> + Send + 'a>>
         + Send
         + Sync
@@ -157,11 +172,11 @@ where
         let result = async {
             let consumer = build_consumer(&bootstrap_servers, &group_id)?;
 
-            subscribe_json::<T, _, _>(consumer, &topics, move |data| {
+            subscribe_json::<T, _, _>(consumer, &topics, move |id, data| {
                 let db = db.clone();
                 let handler = handler.clone();
 
-                async move { db_job_transaction(&db, |txn| handler(txn, data)).await }
+                async move { db_job_transaction(&db, |txn| handler(txn, id, data)).await }
             })
             .await
         }

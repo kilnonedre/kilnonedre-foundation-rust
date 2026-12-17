@@ -15,3 +15,4 @@ futures = { workspace = true }
 tokio = { workspace = true }
 sea-orm = { workspace = true }
 tonic = { workspace = true }
+uuid = { workspace = true }
