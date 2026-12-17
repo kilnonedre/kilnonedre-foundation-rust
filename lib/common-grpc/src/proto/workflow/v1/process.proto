@@ -20,6 +20,8 @@ message GrpcWorkflowProcessServiceStartRequest {
   GrpcWorkflowBizName biz_name = 2;
 
   string biz_id = 3;
+
+  optional string payload = 4;
 }
 
 message GrpcWorkflowProcessServiceStartResponse {
