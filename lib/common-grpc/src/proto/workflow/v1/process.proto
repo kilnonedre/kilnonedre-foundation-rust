@@ -25,9 +25,7 @@ message GrpcWorkflowProcessServiceStartRequest {
 }
 
 message GrpcWorkflowProcessServiceStartResponse {
-  string instance_id = 1;
-
-  GrpcWorkflowInstanceStatus instance_status = 2;
+  GrpcWorkflowInstanceStatus instance_status = 1;
 }
 
 message GrpcWorkflowProcessServiceBatchReadByBizNameRequest {
