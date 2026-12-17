@@ -53,3 +53,17 @@ pub fn json_to_string_opt(json: &Option<Json>) -> Option<String> {
         .transpose()
         .expect("JSON 转字符串失败")
 }
+
+#[track_caller]
+pub fn to_json_string<T: Serialize>(value: &T) -> String {
+    serde_json::to_string(value).expect("JSON 序列化失败")
+}
+
+#[track_caller]
+pub fn to_json_string_opt<T: Serialize>(value: &Option<T>) -> Option<String> {
+    value
+        .as_ref()
+        .map(serde_json::to_string)
+        .transpose()
+        .expect("JSON 序列化失败")
+}
