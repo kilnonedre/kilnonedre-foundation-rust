@@ -8,6 +8,7 @@ use crate::workflow::{
     GrpcWorkflowProcessServiceBatchReadByBizNameRequest,
     GrpcWorkflowProcessServiceBatchReadByBizNameResponse,
     GrpcWorkflowProcessServiceBatchReadRequest, GrpcWorkflowProcessServiceBatchReadResponse,
+    GrpcWorkflowProcessServiceBatchStartRequest, GrpcWorkflowProcessServiceBatchStartResponse,
     GrpcWorkflowProcessServiceStartRequest, GrpcWorkflowProcessServiceStartResponse,
 };
 
@@ -36,6 +37,16 @@ impl GrpcWorkflowProcessClient {
         let client = lock.as_mut().unwrap();
         let request = Request::new(payload);
         let response = client.inner.start(request).await?;
+        Ok(response.into_inner())
+    }
+
+    pub async fn batch_start(
+        payload: GrpcWorkflowProcessServiceBatchStartRequest,
+    ) -> Result<GrpcWorkflowProcessServiceBatchStartResponse, Status> {
+        let mut lock = GLOBAL_CLIENT.lock().await;
+        let client = lock.as_mut().unwrap();
+        let request = Request::new(payload);
+        let response = client.inner.batch_start(request).await?;
         Ok(response.into_inner())
     }
 
