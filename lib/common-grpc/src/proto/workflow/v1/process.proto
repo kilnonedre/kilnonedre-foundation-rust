@@ -9,23 +9,45 @@ import "workflow/v1/instance.proto";
 service GrpcWorkflowProcessService {
   rpc Start(GrpcWorkflowProcessServiceStartRequest) returns (GrpcWorkflowProcessServiceStartResponse);
 
+  rpc BatchStart(GrpcWorkflowProcessServiceBatchStartRequest) returns (GrpcWorkflowProcessServiceBatchStartResponse);
+
   rpc BatchReadByBizName(GrpcWorkflowProcessServiceBatchReadByBizNameRequest) returns (GrpcWorkflowProcessServiceBatchReadByBizNameResponse);
 
   rpc BatchRead(GrpcWorkflowProcessServiceBatchReadRequest) returns (GrpcWorkflowProcessServiceBatchReadResponse);
 }
 
+message GrpcWorkflowProcessServiceStartPayload {
+  GrpcWorkflowBizName biz_name = 1;
+
+  string biz_id = 2;
+
+  optional string payload = 3;
+}
+
+message GrpcWorkflowProcessServiceStartResult {
+  string instance_id = 1;
+
+  GrpcWorkflowInstanceStatus instance_status = 2;
+}
+
 message GrpcWorkflowProcessServiceStartRequest {
   common.v1.GrpcOperatorContext operator_context = 1;
 
-  GrpcWorkflowBizName biz_name = 2;
-
-  string biz_id = 3;
-
-  optional string payload = 4;
+  GrpcWorkflowProcessServiceStartPayload payload = 2;
 }
 
 message GrpcWorkflowProcessServiceStartResponse {
-  GrpcWorkflowInstanceStatus instance_status = 1;
+  GrpcWorkflowProcessServiceStartResult result = 1;
+}
+
+message GrpcWorkflowProcessServiceBatchStartRequest {
+  common.v1.GrpcOperatorContext operator_context = 1;
+
+  repeated GrpcWorkflowProcessServiceStartPayload payloads = 2;
+}
+
+message GrpcWorkflowProcessServiceBatchStartResponse {
+  repeated GrpcWorkflowProcessServiceStartResult results = 1;
 }
 
 message GrpcWorkflowProcessServiceBatchReadByBizNameRequest {

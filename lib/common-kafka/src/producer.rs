@@ -1,5 +1,6 @@
-use std::time::Duration;
+use std::{collections::HashMap, time::Duration};
 
+use futures::future::try_join_all;
 use kilnonedre_common_grpc::util::error::grpc_err_internal;
 use kilnonedre_common_web::{util::error::svc_err_internal, ApiError};
 use rdkafka::{
@@ -87,4 +88,40 @@ where
     send_json(producer, topic, id, payload)
         .await
         .map_err(|e| grpc_err_internal(e, "Kafka 消息发送失败"))
+}
+
+/// 批量发送 JSON 消息
+pub async fn batch_send_json<T>(
+    producer: &KafkaProducer,
+    topic: &str,
+    payloads: &HashMap<Uuid, Option<T>>,
+) -> Result<(), ApiError>
+where
+    T: Serialize,
+{
+    if payloads.is_empty() {
+        return Ok(());
+    }
+
+    let futures = payloads
+        .iter()
+        .map(|(id, payload)| send_json(producer, topic, id, payload));
+
+    try_join_all(futures).await?;
+
+    Ok(())
+}
+
+/// 批量发送 JSON 消息（gRPC）
+pub async fn grpc_batch_send_json<T>(
+    producer: &KafkaProducer,
+    topic: &str,
+    payloads: &HashMap<Uuid, Option<T>>,
+) -> Result<(), Status>
+where
+    T: Serialize,
+{
+    batch_send_json(producer, topic, payloads)
+        .await
+        .map_err(|e| grpc_err_internal(e, "Kafka 消息批量发送失败"))
 }
