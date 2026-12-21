@@ -1,4 +1,4 @@
-use kilnonedre_common_type::{page_req::PageReq, PageInfo};
+use kilnonedre_common_type::{PageInfo, PageReq};
 use kilnonedre_common_web::{util::error::svc_err_internal, ApiError};
 use sea_orm::{ConnectionTrait, EntityTrait, FromQueryResult, PaginatorTrait, Select};
 

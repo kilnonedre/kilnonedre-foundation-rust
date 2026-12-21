@@ -3,13 +3,7 @@ use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::{
-    model::crm_model::{
-        account_model::CrmAggregateAccountModel, merchant_model::CrmAggregateMerchantModel,
-    },
-    r#enum::audit_status::AuditStatus,
-    EntityStatus,
-};
+use crate::{AuditStatus, CrmAggregateAccountModel, CrmAggregateMerchantModel, EntityStatus};
 
 pub trait HasAuditMeta {
     fn meta(&self) -> &CommonAuditResp;

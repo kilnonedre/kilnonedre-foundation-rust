@@ -3,9 +3,7 @@ use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::{
-    model::crm_model::account_model::CrmAggregateAccountModel, r#enum::audit_status::AuditStatus,
-};
+use crate::{AuditStatus, CrmAggregateAccountModel};
 
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

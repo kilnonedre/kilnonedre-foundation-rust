@@ -4,15 +4,17 @@ use sea_orm::entity::prelude::DateTimeWithTimeZone;
 use uuid::Uuid;
 
 use crate::{
-    model::common_resp::CommonBaseResp,
-    util::lookup::{lookup_optional, lookup_required},
-    CommonResp, CrmAggregateAccountModel, CrmAggregateMerchantModel, EntityStatus,
+    lookup_required, model::common_model::common_audit_resp::CommonAuditBaseResp,
+    util::lookup::lookup_optional, AuditStatus, CommonAuditResp, CrmAggregateAccountModel,
+    CrmAggregateMerchantModel, EntityStatus,
 };
 
-pub fn to_common_resp(
+pub fn to_common_audit_resp(
     merchant_map: &HashMap<Uuid, CrmAggregateMerchantModel>,
     account_map: &HashMap<Uuid, CrmAggregateAccountModel>,
     id: &Uuid,
+    aud_st: &AuditStatus,
+    ent_id: &Uuid,
     ent_st: &EntityStatus,
     merchant_id: &Uuid,
     created_by: &Uuid,
@@ -20,12 +22,14 @@ pub fn to_common_resp(
     updated_by: &Option<Uuid>,
     updated_at: &Option<DateTimeWithTimeZone>,
     updated_reason: &Option<String>,
-) -> CommonResp {
-    CommonResp {
+) -> CommonAuditResp {
+    CommonAuditResp {
         merchant: lookup_required(merchant_id, merchant_map),
-        base: to_common_base_resp(
+        base: to_common_audit_base_resp(
             account_map,
             id,
+            aud_st,
+            ent_id,
             ent_st,
             created_by,
             created_at,
@@ -36,18 +40,22 @@ pub fn to_common_resp(
     }
 }
 
-pub fn to_common_base_resp(
+pub fn to_common_audit_base_resp(
     account_map: &HashMap<Uuid, CrmAggregateAccountModel>,
     id: &Uuid,
+    aud_st: &AuditStatus,
+    ent_id: &Uuid,
     ent_st: &EntityStatus,
     created_by: &Uuid,
     created_at: &DateTimeWithTimeZone,
     updated_by: &Option<Uuid>,
     updated_at: &Option<DateTimeWithTimeZone>,
     updated_reason: &Option<String>,
-) -> CommonBaseResp {
-    CommonBaseResp {
+) -> CommonAuditBaseResp {
+    CommonAuditBaseResp {
         id: *id,
+        aud_st: *aud_st,
+        ent_id: *ent_id,
         ent_st: *ent_st,
         created_by: lookup_required(created_by, account_map),
         created_at: *created_at,
