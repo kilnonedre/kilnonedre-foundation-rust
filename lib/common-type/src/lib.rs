@@ -44,6 +44,7 @@ pub use r#enum::{
     approval_status::*,
     assignee_type::AssigneeType,
     audit_status::AuditStatus,
+    common_enum::generation_status::*,
     entity_status::*,
     gender_type::*,
     map_provider::*,

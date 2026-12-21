@@ -50,10 +50,20 @@ enum GrpcGenderType {
 message GrpcOperationMeta {
   // 操作时间
   string operated_at = 1;
-
   // 操作人 ID
   string operator_id = 2;
-
   // 操作人类型
   GrpcOperatorType operator_type = 3;
+}
+
+// 生成状态
+enum GrpcGenerationStatus {
+  // 未指定
+  GRPC_GENERATION_STATUS_UNSPECIFIED = 0;
+  // 待生成
+  GRPC_GENERATION_STATUS_PENDING = 1;
+  // 已生成
+  GRPC_GENERATION_STATUS_GENERATED = 2;
+  // 待重新生成
+  GRPC_GENERATION_STATUS_OUTDATED = 3;
 }

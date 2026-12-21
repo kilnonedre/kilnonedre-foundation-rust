@@ -2,6 +2,7 @@ pub mod approval_action_status;
 pub mod approval_status;
 pub mod assignee_type;
 pub mod audit_status;
+pub mod common_enum;
 pub mod entity_status;
 pub mod gender_type;
 pub mod map_provider;
