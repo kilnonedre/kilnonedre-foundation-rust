@@ -29,10 +29,6 @@ pub use migration::{
         },
         db_enum::{db_enum, db_enum_array, db_enum_default},
         geo_enum::map_provider_enum::db_map_provider_enum,
-        trade_enum::{
-            order_event_domain_enum::db_order_event_domain_enum,
-            order_status_enum::db_order_status_enum,
-        },
         workflow_enum::{
             approval_status_enum::db_approval_status_enum,
             assignee_type_enum::db_assignee_type_enum,
