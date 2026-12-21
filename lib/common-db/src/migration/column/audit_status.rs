@@ -1,6 +1,6 @@
 use sea_orm::sea_query::{ColumnDef, IntoIden};
 
-use crate::r#enum::audit_status_enum::db_audit_status_enum;
+use crate::db_audit_status_enum;
 
 pub fn audit_status<T: IntoIden>(iden: T) -> ColumnDef {
     let mut column = ColumnDef::new(iden);

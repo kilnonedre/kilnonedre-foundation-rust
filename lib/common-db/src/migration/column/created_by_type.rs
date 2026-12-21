@@ -1,6 +1,6 @@
 use sea_orm::sea_query::{ColumnDef, IntoIden};
 
-use crate::r#enum::operator_type_enum::db_operator_type_enum;
+use crate::db_operator_type_enum;
 
 pub fn created_by_type<T: IntoIden>(iden: T) -> ColumnDef {
     let mut column = ColumnDef::new(iden);

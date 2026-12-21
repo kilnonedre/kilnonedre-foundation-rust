@@ -1,6 +1,6 @@
 use sea_orm::sea_query::{Alias, SimpleExpr};
 
-use crate::r#enum::db_enum::{db_enum, db_enum_default};
+use crate::{db_enum, db_enum_default};
 
 pub fn db_entity_status_enum() -> Alias {
     db_enum("entity_status")
