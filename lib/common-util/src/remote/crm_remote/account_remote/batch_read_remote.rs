@@ -1,0 +1,95 @@
+use std::collections::{HashMap, HashSet};
+
+use kilnonedre_common_grpc::{
+    crm::{
+        GrpcCrmAccountResponse, GrpcCrmAccountServiceBatchReadRequest,
+        GrpcCrmAccountServiceOperatorIdentity,
+    },
+    GrpcCrmAccountClient,
+};
+use kilnonedre_common_misc::util::{set_to_vec::set_to_vec, vec_to_map::try_vec_to_map_by};
+use kilnonedre_common_type::{
+    CrmAccountModel, CrmAccountSnap, CrmAggregateAccountModel, CrmCompositeAccountModel,
+};
+use uuid::Uuid;
+
+use kilnonedre_common_web::{util::error::svc_err_internal, ApiError};
+
+use crate::{
+    account_remote::util::load_dependencies, mapper::crm_mapper::account_mapper, merchant_remote,
+};
+
+async fn batch_read(
+    profile_payload_set: &HashSet<GrpcCrmAccountServiceOperatorIdentity>,
+) -> Result<Vec<GrpcCrmAccountResponse>, ApiError> {
+    let items = set_to_vec(profile_payload_set.clone());
+
+    let resp = GrpcCrmAccountClient::batch_read(GrpcCrmAccountServiceBatchReadRequest { items })
+        .await
+        .map_err(|e| svc_err_internal(e, "用户获取失败"))?;
+
+    Ok(resp.accounts)
+}
+
+pub async fn list_model_as_map(
+    profile_payload_set: &HashSet<GrpcCrmAccountServiceOperatorIdentity>,
+) -> Result<HashMap<Uuid, CrmAccountModel>, ApiError> {
+    let accounts = batch_read(profile_payload_set).await?;
+
+    let account_map = try_vec_to_map_by(accounts, account_mapper::grpc_to_model, |account| {
+        account.profile_id
+    })?;
+
+    Ok(account_map)
+}
+
+pub async fn list_composite_as_map(
+    profile_payload_set: &HashSet<GrpcCrmAccountServiceOperatorIdentity>,
+) -> Result<HashMap<Uuid, CrmCompositeAccountModel>, ApiError> {
+    let accounts = batch_read(profile_payload_set).await?;
+
+    let merchant_id_set = load_dependencies(&accounts)?;
+    let merchant_map = merchant_remote::list_composite_as_map(&merchant_id_set).await?;
+
+    let account_map = try_vec_to_map_by(
+        accounts,
+        |account| account_mapper::grpc_to_composite(account, &merchant_map),
+        |account| account.profile_id,
+    )?;
+
+    Ok(account_map)
+}
+
+pub async fn list_aggregate_as_map(
+    profile_payload_set: &HashSet<GrpcCrmAccountServiceOperatorIdentity>,
+) -> Result<HashMap<Uuid, CrmAggregateAccountModel>, ApiError> {
+    let accounts = batch_read(profile_payload_set).await?;
+
+    let merchant_id_set = load_dependencies(&accounts)?;
+    let merchant_map = merchant_remote::list_aggregate_as_map(&merchant_id_set).await?;
+
+    let account_map = try_vec_to_map_by(
+        accounts,
+        |account| account_mapper::grpc_to_aggregate(account, &merchant_map),
+        |account| account.profile_id,
+    )?;
+
+    Ok(account_map)
+}
+
+pub async fn list_snap_as_map(
+    profile_payload_set: &HashSet<GrpcCrmAccountServiceOperatorIdentity>,
+) -> Result<HashMap<Uuid, CrmAccountSnap>, ApiError> {
+    let accounts = batch_read(profile_payload_set).await?;
+
+    let merchant_id_set = load_dependencies(&accounts)?;
+    let merchant_snap_map = merchant_remote::list_snap_as_map(&merchant_id_set).await?;
+
+    let account_map = try_vec_to_map_by(
+        accounts,
+        |account| account_mapper::grpc_to_snap(account, &merchant_snap_map),
+        |account| account.profile_id,
+    )?;
+
+    Ok(account_map)
+}
