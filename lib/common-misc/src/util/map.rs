@@ -1,22 +1,22 @@
 use std::future::Future;
 
-pub fn map_opt<T, R, F>(value: Option<T>, mapper: F) -> Option<R>
+pub fn map_opt<T, R, F>(value: &Option<T>, mapper: F) -> Option<R>
 where
-    F: FnOnce(T) -> R,
+    F: FnOnce(&T) -> R,
 {
-    value.map(mapper)
+    value.as_ref().map(mapper)
 }
 
-pub fn try_map_opt<T, R, E, F>(value: Option<T>, mapper: F) -> Result<Option<R>, E>
+pub fn try_map_opt<T, R, E, F>(value: &Option<T>, mapper: F) -> Result<Option<R>, E>
 where
-    F: FnOnce(T) -> Result<R, E>,
+    F: FnOnce(&T) -> Result<R, E>,
 {
-    value.map(mapper).transpose()
+    value.as_ref().map(mapper).transpose()
 }
 
-pub async fn map_opt_async<T, R, F, Fut>(value: Option<T>, mapper: F) -> Option<R>
+pub async fn map_opt_async<'a, T, R, F, Fut>(value: &'a Option<T>, mapper: F) -> Option<R>
 where
-    F: FnOnce(T) -> Fut,
+    F: FnOnce(&'a T) -> Fut,
     Fut: Future<Output = R>,
 {
     match value {
@@ -25,9 +25,12 @@ where
     }
 }
 
-pub async fn try_map_opt_async<T, R, E, F, Fut>(value: Option<T>, mapper: F) -> Result<Option<R>, E>
+pub async fn try_map_opt_async<'a, T, R, E, F, Fut>(
+    value: &'a Option<T>,
+    mapper: F,
+) -> Result<Option<R>, E>
 where
-    F: FnOnce(T) -> Fut,
+    F: FnOnce(&'a T) -> Fut,
     Fut: Future<Output = Result<R, E>>,
 {
     match value {

@@ -21,8 +21,8 @@ fn extract_base(
     Ok((operator_id, operator_type, operated_at))
 }
 
-pub fn grpc_to_model(grpc_model: GrpcOperationMeta) -> Result<OperationMetaModel, ApiError> {
-    let (operator_id, operator_type, operated_at) = extract_base(&grpc_model)?;
+pub fn grpc_to_model(grpc_model: &GrpcOperationMeta) -> Result<OperationMetaModel, ApiError> {
+    let (operator_id, operator_type, operated_at) = extract_base(grpc_model)?;
 
     let result = OperationMetaModel {
         operator_id,
@@ -34,9 +34,9 @@ pub fn grpc_to_model(grpc_model: GrpcOperationMeta) -> Result<OperationMetaModel
 }
 
 pub fn grpc_to_composite(
-    grpc_model: GrpcOperationMeta,
+    grpc_model: &GrpcOperationMeta,
 ) -> Result<CompositeOperationMetaModel, ApiError> {
-    let (operator_id, operator_type, operated_at) = extract_base(&grpc_model)?;
+    let (operator_id, operator_type, operated_at) = extract_base(grpc_model)?;
 
     let result = CompositeOperationMetaModel {
         operator_id,
@@ -48,9 +48,9 @@ pub fn grpc_to_composite(
 }
 
 pub fn grpc_to_aggregate(
-    grpc_model: GrpcOperationMeta,
+    grpc_model: &GrpcOperationMeta,
 ) -> Result<AggregateOperationMetaModel, ApiError> {
-    let (operator_id, operator_type, operated_at) = extract_base(&grpc_model)?;
+    let (operator_id, operator_type, operated_at) = extract_base(grpc_model)?;
 
     let result = AggregateOperationMetaModel {
         operator_id,

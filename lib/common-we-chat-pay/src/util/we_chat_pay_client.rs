@@ -33,7 +33,7 @@ pub async fn create_jsapi_prepay(
         out_trade_no: no.to_string(),
         notify_url: WE_CHAT_PAY_NOTIFY_URL.clone(),
         amount: JsapiAmount {
-            total: svc_decimal_yuan_to_fen(*pay_mount)?,
+            total: svc_decimal_yuan_to_fen(pay_mount)?,
             currency: "CNY".to_string(),
         },
         payer: JsapiPayer {

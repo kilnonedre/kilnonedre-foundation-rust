@@ -33,17 +33,20 @@ fn extract_base(
     Ok((id, logo_id, grpc_created_by, grpc_updated_by))
 }
 
-pub fn grpc_to_model(grpc_model: GrpcCrmMerchantResponse) -> Result<CrmMerchantModel, ApiError> {
-    let (id, logo_id, grpc_created_by, grpc_updated_by) = extract_base(&grpc_model)?;
+pub fn grpc_to_model(grpc_model: &GrpcCrmMerchantResponse) -> Result<CrmMerchantModel, ApiError> {
+    let (id, logo_id, grpc_created_by, grpc_updated_by) = extract_base(grpc_model)?;
 
-    let created_by = operation_meta_mapper::grpc_to_model(grpc_created_by)?;
-    let updated_by = map_opt(grpc_updated_by, operation_meta_mapper::grpc_to_model).transpose()?;
+    let created_by = operation_meta_mapper::grpc_to_model(&grpc_created_by)?;
+    let updated_by = map_opt(&grpc_updated_by, |updated_by| {
+        operation_meta_mapper::grpc_to_model(updated_by)
+    })
+    .transpose()?;
 
     let result = CrmMerchantModel {
         id,
-        name: grpc_model.name,
-        code: grpc_model.code,
-        license_no: grpc_model.license_no,
+        name: grpc_model.name.clone(),
+        code: grpc_model.code.clone(),
+        license_no: grpc_model.license_no.clone(),
         logo_id,
         created_by,
         updated_by,
@@ -53,19 +56,19 @@ pub fn grpc_to_model(grpc_model: GrpcCrmMerchantResponse) -> Result<CrmMerchantM
 }
 
 pub fn grpc_to_composite(
-    grpc_model: GrpcCrmMerchantResponse,
+    grpc_model: &GrpcCrmMerchantResponse,
 ) -> Result<CrmCompositeMerchantModel, ApiError> {
-    let (id, logo_id, grpc_created_by, grpc_updated_by) = extract_base(&grpc_model)?;
+    let (id, logo_id, grpc_created_by, grpc_updated_by) = extract_base(grpc_model)?;
 
-    let created_by = operation_meta_mapper::grpc_to_composite(grpc_created_by)?;
+    let created_by = operation_meta_mapper::grpc_to_composite(&grpc_created_by)?;
     let updated_by =
-        map_opt(grpc_updated_by, operation_meta_mapper::grpc_to_composite).transpose()?;
+        map_opt(&grpc_updated_by, operation_meta_mapper::grpc_to_composite).transpose()?;
 
     let result = CrmCompositeMerchantModel {
         id,
-        name: grpc_model.name,
-        code: grpc_model.code,
-        license_no: grpc_model.license_no,
+        name: grpc_model.name.clone(),
+        code: grpc_model.code.clone(),
+        license_no: grpc_model.license_no.clone(),
         logo_id,
         created_by,
         updated_by,
@@ -75,19 +78,19 @@ pub fn grpc_to_composite(
 }
 
 pub fn grpc_to_aggregate(
-    grpc_model: GrpcCrmMerchantResponse,
+    grpc_model: &GrpcCrmMerchantResponse,
 ) -> Result<CrmAggregateMerchantModel, ApiError> {
-    let (id, logo_id, grpc_created_by, grpc_updated_by) = extract_base(&grpc_model)?;
+    let (id, logo_id, grpc_created_by, grpc_updated_by) = extract_base(grpc_model)?;
 
-    let created_by = operation_meta_mapper::grpc_to_aggregate(grpc_created_by)?;
+    let created_by = operation_meta_mapper::grpc_to_aggregate(&grpc_created_by)?;
     let updated_by =
-        map_opt(grpc_updated_by, operation_meta_mapper::grpc_to_aggregate).transpose()?;
+        map_opt(&grpc_updated_by, operation_meta_mapper::grpc_to_aggregate).transpose()?;
 
     let result = CrmAggregateMerchantModel {
         id,
-        name: grpc_model.name,
-        code: grpc_model.code,
-        license_no: grpc_model.license_no,
+        name: grpc_model.name.clone(),
+        code: grpc_model.code.clone(),
+        license_no: grpc_model.license_no.clone(),
         logo_id,
         created_by,
         updated_by,
@@ -96,14 +99,14 @@ pub fn grpc_to_aggregate(
     Ok(result)
 }
 
-pub fn grpc_to_snap(grpc_model: GrpcCrmMerchantResponse) -> Result<CrmMerchantSnap, ApiError> {
-    let (id, logo_id, _, _) = extract_base(&grpc_model)?;
+pub fn grpc_to_snap(grpc_model: &GrpcCrmMerchantResponse) -> Result<CrmMerchantSnap, ApiError> {
+    let (id, logo_id, _, _) = extract_base(grpc_model)?;
 
     let result = CrmMerchantSnap {
         id,
-        name: grpc_model.name,
-        code: grpc_model.code,
-        license_no: grpc_model.license_no,
+        name: grpc_model.name.clone(),
+        code: grpc_model.code.clone(),
+        license_no: grpc_model.license_no.clone(),
         logo_id,
     };
 

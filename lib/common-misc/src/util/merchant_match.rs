@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use kilnonedre_common_config::env::SYS_ID;
 use kilnonedre_common_type::{OperatorContext, OperatorType};
 use kilnonedre_common_web::{util::error::svc_err_internal_msg, ApiError};
@@ -22,9 +24,9 @@ pub fn ensure_merchant_match(
 
 pub fn batch_ensure_merchant_match(
     operator_context: &OperatorContext,
-    target_merchant_ids: &Vec<Uuid>,
+    merchant_id_set: &HashSet<Uuid>,
 ) -> Result<(), ApiError> {
-    for merchant_id in target_merchant_ids {
+    for merchant_id in merchant_id_set {
         ensure_merchant_match(operator_context, merchant_id)?;
     }
 

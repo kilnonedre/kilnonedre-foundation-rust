@@ -10,7 +10,7 @@ pub enum TaskControl {
 }
 
 pub async fn add_controlled_cron_job<F, Fut>(
-    scheduler: Arc<JobScheduler>,
+    scheduler: &Arc<JobScheduler>,
     task_name: &'static str,
     cron: &str,
     task: F,

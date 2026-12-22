@@ -15,22 +15,22 @@ fn extract_base(grpc_model: &GrpcGeoLocationResponse) -> Result<(Uuid, MapProvid
 }
 
 pub fn grpc_to_aggregate(
-    grpc_model: GrpcGeoLocationResponse,
+    grpc_model: &GrpcGeoLocationResponse,
 ) -> Result<GeoAggregateLocationModel, ApiError> {
-    let (id, map_provider) = extract_base(&grpc_model)?;
+    let (id, map_provider) = extract_base(grpc_model)?;
 
     let result = GeoAggregateLocationModel {
         id,
         base: GeoLocationModel {
-            province: grpc_model.province,
-            city: grpc_model.city,
-            district: grpc_model.district,
-            ad_code: grpc_model.ad_code,
-            address: grpc_model.address,
+            province: grpc_model.province.clone(),
+            city: grpc_model.city.clone(),
+            district: grpc_model.district.clone(),
+            ad_code: grpc_model.ad_code.clone(),
+            address: grpc_model.address.clone(),
             latitude: grpc_model.latitude,
             longitude: grpc_model.longitude,
-            poi_id: grpc_model.poi_id,
-            poi_name: grpc_model.poi_name,
+            poi_id: grpc_model.poi_id.clone(),
+            poi_name: grpc_model.poi_name.clone(),
             map_provider,
         },
     };
@@ -39,22 +39,22 @@ pub fn grpc_to_aggregate(
 }
 
 pub fn grpc_to_composite(
-    grpc_model: GrpcGeoLocationResponse,
+    grpc_model: &GrpcGeoLocationResponse,
 ) -> Result<GeoCompositeLocationModel, ApiError> {
-    let (id, map_provider) = extract_base(&grpc_model)?;
+    let (id, map_provider) = extract_base(grpc_model)?;
 
     let result = GeoCompositeLocationModel {
         id,
         base: GeoLocationModel {
-            province: grpc_model.province,
-            city: grpc_model.city,
-            district: grpc_model.district,
-            ad_code: grpc_model.ad_code,
-            address: grpc_model.address,
+            province: grpc_model.province.clone(),
+            city: grpc_model.city.clone(),
+            district: grpc_model.district.clone(),
+            ad_code: grpc_model.ad_code.clone(),
+            address: grpc_model.address.clone(),
             latitude: grpc_model.latitude,
             longitude: grpc_model.longitude,
-            poi_id: grpc_model.poi_id,
-            poi_name: grpc_model.poi_name,
+            poi_id: grpc_model.poi_id.clone(),
+            poi_name: grpc_model.poi_name.clone(),
             map_provider,
         },
     };
@@ -62,20 +62,20 @@ pub fn grpc_to_composite(
     Ok(result)
 }
 
-pub fn grpc_to_snap(grpc_model: GrpcGeoLocationResponse) -> Result<GeoLocationSnap, ApiError> {
-    let (id, map_provider) = extract_base(&grpc_model)?;
+pub fn grpc_to_snap(grpc_model: &GrpcGeoLocationResponse) -> Result<GeoLocationSnap, ApiError> {
+    let (id, map_provider) = extract_base(grpc_model)?;
 
     let result = GeoLocationSnap {
         id,
-        province: grpc_model.province,
-        city: grpc_model.city,
-        district: grpc_model.district,
-        ad_code: grpc_model.ad_code,
-        address: grpc_model.address,
+        province: grpc_model.province.clone(),
+        city: grpc_model.city.clone(),
+        district: grpc_model.district.clone(),
+        ad_code: grpc_model.ad_code.clone(),
+        address: grpc_model.address.clone(),
         latitude: grpc_model.latitude,
         longitude: grpc_model.longitude,
-        poi_id: grpc_model.poi_id,
-        poi_name: grpc_model.poi_name,
+        poi_id: grpc_model.poi_id.clone(),
+        poi_name: grpc_model.poi_name.clone(),
         map_provider,
     };
 

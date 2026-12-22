@@ -22,7 +22,7 @@ use kilnonedre_common_web::{util::error::svc_err_internal, ApiError};
 use crate::mapper::geo_mapper::location_mapper;
 
 async fn batch_read(id_set: &HashSet<Uuid>) -> Result<Vec<GrpcGeoLocationResponse>, ApiError> {
-    let ids = uuid_set_to_string_vec(id_set.clone());
+    let ids = uuid_set_to_string_vec(id_set);
 
     let resp = GrpcGeoLocationClient::batch_read(GrpcGeoLocationServiceBatchReadRequest { ids })
         .await
@@ -37,7 +37,7 @@ pub async fn list_composite_as_map(
     let locations = batch_read(id_set).await?;
 
     let location_map =
-        try_vec_to_map_by(locations, location_mapper::grpc_to_composite, |location| {
+        try_vec_to_map_by(&locations, location_mapper::grpc_to_composite, |location| {
             location.id
         })?;
 
@@ -50,7 +50,7 @@ pub async fn list_aggregate_as_map(
     let locations = batch_read(id_set).await?;
 
     let location_map =
-        try_vec_to_map_by(locations, location_mapper::grpc_to_aggregate, |location| {
+        try_vec_to_map_by(&locations, location_mapper::grpc_to_aggregate, |location| {
             location.id
         })?;
 
@@ -62,7 +62,7 @@ pub async fn list_snap_as_map(
 ) -> Result<HashMap<Uuid, GeoLocationSnap>, ApiError> {
     let locations = batch_read(id_set).await?;
 
-    let location_map = try_vec_to_map_by(locations, location_mapper::grpc_to_snap, |location| {
+    let location_map = try_vec_to_map_by(&locations, location_mapper::grpc_to_snap, |location| {
         location.id
     })?;
 

@@ -17,7 +17,7 @@ use kilnonedre_common_web::{util::error::svc_err_internal, ApiError};
 use crate::mapper::crm_mapper::merchant_mapper;
 
 async fn batch_read(id_set: &HashSet<Uuid>) -> Result<Vec<GrpcCrmMerchantResponse>, ApiError> {
-    let ids = uuid_set_to_string_vec(id_set.clone());
+    let ids = uuid_set_to_string_vec(id_set);
 
     let resp = GrpcCrmMerchantClient::batch_read(GrpcCrmMerchantServiceBatchReadRequest { ids })
         .await
@@ -31,7 +31,7 @@ pub async fn list_model_as_map(
 ) -> Result<HashMap<Uuid, CrmMerchantModel>, ApiError> {
     let merchants = batch_read(id_set).await?;
 
-    let merchant_map = try_vec_to_map_by(merchants, merchant_mapper::grpc_to_model, |merchant| {
+    let merchant_map = try_vec_to_map_by(&merchants, merchant_mapper::grpc_to_model, |merchant| {
         merchant.id
     })?;
 
@@ -44,7 +44,7 @@ pub async fn list_composite_as_map(
     let merchants = batch_read(id_set).await?;
 
     let merchant_map =
-        try_vec_to_map_by(merchants, merchant_mapper::grpc_to_composite, |merchant| {
+        try_vec_to_map_by(&merchants, merchant_mapper::grpc_to_composite, |merchant| {
             merchant.id
         })?;
 
@@ -57,7 +57,7 @@ pub async fn list_aggregate_as_map(
     let merchants = batch_read(id_set).await?;
 
     let merchant_map =
-        try_vec_to_map_by(merchants, merchant_mapper::grpc_to_aggregate, |merchant| {
+        try_vec_to_map_by(&merchants, merchant_mapper::grpc_to_aggregate, |merchant| {
             merchant.id
         })?;
 
@@ -69,7 +69,7 @@ pub async fn list_snap_as_map(
 ) -> Result<HashMap<Uuid, CrmMerchantSnap>, ApiError> {
     let merchants = batch_read(id_set).await?;
 
-    let merchant_map = try_vec_to_map_by(merchants, merchant_mapper::grpc_to_snap, |merchant| {
+    let merchant_map = try_vec_to_map_by(&merchants, merchant_mapper::grpc_to_snap, |merchant| {
         merchant.id
     })?;
 

@@ -34,7 +34,7 @@ where
 
     let targets = batch_read_targets(target_ids).await?;
 
-    let target_map = vec_to_map(targets, target_id);
+    let target_map = vec_to_map(&targets, target_id);
 
     let mut result: HashMap<OwnerId, Vec<Target>> = HashMap::new();
 

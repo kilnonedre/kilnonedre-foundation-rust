@@ -22,7 +22,7 @@ use crate::{
 async fn batch_read(
     profile_payload_set: &HashSet<GrpcCrmAccountServiceOperatorIdentity>,
 ) -> Result<Vec<GrpcCrmAccountResponse>, ApiError> {
-    let items = set_to_vec(profile_payload_set.clone());
+    let items = set_to_vec(profile_payload_set);
 
     let resp = GrpcCrmAccountClient::batch_read(GrpcCrmAccountServiceBatchReadRequest { items })
         .await
@@ -36,7 +36,7 @@ pub async fn list_model_as_map(
 ) -> Result<HashMap<Uuid, CrmAccountModel>, ApiError> {
     let accounts = batch_read(profile_payload_set).await?;
 
-    let account_map = try_vec_to_map_by(accounts, account_mapper::grpc_to_model, |account| {
+    let account_map = try_vec_to_map_by(&accounts, account_mapper::grpc_to_model, |account| {
         account.profile_id
     })?;
 
@@ -52,7 +52,7 @@ pub async fn list_composite_as_map(
     let merchant_map = merchant_remote::list_composite_as_map(&merchant_id_set).await?;
 
     let account_map = try_vec_to_map_by(
-        accounts,
+        &accounts,
         |account| account_mapper::grpc_to_composite(account, &merchant_map),
         |account| account.profile_id,
     )?;
@@ -69,7 +69,7 @@ pub async fn list_aggregate_as_map(
     let merchant_map = merchant_remote::list_aggregate_as_map(&merchant_id_set).await?;
 
     let account_map = try_vec_to_map_by(
-        accounts,
+        &accounts,
         |account| account_mapper::grpc_to_aggregate(account, &merchant_map),
         |account| account.profile_id,
     )?;
@@ -86,7 +86,7 @@ pub async fn list_snap_as_map(
     let merchant_snap_map = merchant_remote::list_snap_as_map(&merchant_id_set).await?;
 
     let account_map = try_vec_to_map_by(
-        accounts,
+        &accounts,
         |account| account_mapper::grpc_to_snap(account, &merchant_snap_map),
         |account| account.profile_id,
     )?;

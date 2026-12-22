@@ -5,7 +5,7 @@ use rust_decimal::Decimal;
 use tonic::Status;
 
 /// 元转分
-pub fn decimal_yuan_to_fen(amount: Decimal) -> Result<i64, String> {
+pub fn decimal_yuan_to_fen(amount: &Decimal) -> Result<i64, String> {
     let fen = amount * Decimal::from(100);
 
     fen.round()
@@ -14,12 +14,12 @@ pub fn decimal_yuan_to_fen(amount: Decimal) -> Result<i64, String> {
 }
 
 /// 元转分（svc）
-pub fn svc_decimal_yuan_to_fen(amount: Decimal) -> Result<i64, ApiError> {
+pub fn svc_decimal_yuan_to_fen(amount: &Decimal) -> Result<i64, ApiError> {
     decimal_yuan_to_fen(amount).map_err(|e| svc_err_internal_msg(&e))
 }
 
 /// 元转分（grpc）
-pub fn grpc_decimal_yuan_to_fen(amount: Decimal) -> Result<i64, Status> {
+pub fn grpc_decimal_yuan_to_fen(amount: &Decimal) -> Result<i64, Status> {
     decimal_yuan_to_fen(amount).map_err(|e| grpc_err_internal_msg(&e))
 }
 

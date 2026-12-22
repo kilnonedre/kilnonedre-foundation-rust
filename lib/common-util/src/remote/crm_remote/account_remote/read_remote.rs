@@ -38,7 +38,7 @@ pub async fn read_model(
     payload: &GrpcCrmAccountServiceOperatorIdentity,
 ) -> Result<CrmAccountModel, ApiError> {
     let account = read(payload).await?;
-    let account_model = account_mapper::grpc_to_model(account)?;
+    let account_model = account_mapper::grpc_to_model(&account)?;
     Ok(account_model)
 }
 
@@ -50,7 +50,7 @@ pub async fn read_composite(
     let merchant_id_set = load_dependencies(&vec![account.clone()])?;
     let merchant_map = merchant_remote::list_composite_as_map(&merchant_id_set).await?;
 
-    let account_composite = account_mapper::grpc_to_composite(account, &merchant_map)?;
+    let account_composite = account_mapper::grpc_to_composite(&account, &merchant_map)?;
 
     Ok(account_composite)
 }
@@ -63,7 +63,7 @@ pub async fn read_aggregate(
     let merchant_id_set = load_dependencies(&vec![account.clone()])?;
     let merchant_map = merchant_remote::list_aggregate_as_map(&merchant_id_set).await?;
 
-    let account_aggregate = account_mapper::grpc_to_aggregate(account, &merchant_map)?;
+    let account_aggregate = account_mapper::grpc_to_aggregate(&account, &merchant_map)?;
 
     Ok(account_aggregate)
 }
@@ -76,7 +76,7 @@ pub async fn read_snap(
     let merchant_id_set = load_dependencies(&vec![account.clone()])?;
     let merchant_snap_map = merchant_remote::list_snap_as_map(&merchant_id_set).await?;
 
-    let account_snap = account_mapper::grpc_to_snap(account, &merchant_snap_map)?;
+    let account_snap = account_mapper::grpc_to_snap(&account, &merchant_snap_map)?;
 
     Ok(account_snap)
 }
