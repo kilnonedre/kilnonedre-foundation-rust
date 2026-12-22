@@ -105,20 +105,20 @@ impl TryFrom<i32> for TaskAction {
     }
 }
 
-pub fn svc_to_task_action(value: i32) -> Result<TaskAction, ApiError> {
-    TaskAction::try_from(value).map_err(|e| svc_err_internal_msg(&e))
+pub fn svc_to_task_action(value: &i32) -> Result<TaskAction, ApiError> {
+    TaskAction::try_from(value.clone()).map_err(|e| svc_err_internal_msg(&e))
 }
 
-pub fn grpc_to_task_action(value: i32) -> Result<TaskAction, Status> {
-    TaskAction::try_from(value).map_err(|e| grpc_err_internal_msg(&e))
+pub fn grpc_to_task_action(value: &i32) -> Result<TaskAction, Status> {
+    TaskAction::try_from(value.clone()).map_err(|e| grpc_err_internal_msg(&e))
 }
 
-pub fn svc_to_grpc_task_action(value: i32) -> Result<GrpcWorkflowTaskAction, ApiError> {
-    GrpcWorkflowTaskAction::try_from(value)
+pub fn svc_to_grpc_task_action(value: &i32) -> Result<GrpcWorkflowTaskAction, ApiError> {
+    GrpcWorkflowTaskAction::try_from(value.clone())
         .map_err(|_| svc_err_internal_msg(&format!("非法 task_action: {}", value)))
 }
 
-pub fn grpc_to_grpc_task_action(value: i32) -> Result<GrpcWorkflowTaskAction, Status> {
-    GrpcWorkflowTaskAction::try_from(value)
+pub fn grpc_to_grpc_task_action(value: &i32) -> Result<GrpcWorkflowTaskAction, Status> {
+    GrpcWorkflowTaskAction::try_from(value.clone())
         .map_err(|_| grpc_err_internal_msg(&format!("非法 task_action: {}", value)))
 }

@@ -80,36 +80,38 @@ impl TryFrom<i32> for GenderType {
     }
 }
 
-pub fn svc_to_gender_type(value: i32) -> Result<GenderType, ApiError> {
-    GenderType::try_from(value).map_err(|e| svc_err_internal_msg(&e))
+pub fn svc_to_gender_type(value: &i32) -> Result<GenderType, ApiError> {
+    GenderType::try_from(value.clone()).map_err(|e| svc_err_internal_msg(&e))
 }
 
-pub fn grpc_to_gender_type(value: i32) -> Result<GenderType, Status> {
-    GenderType::try_from(value).map_err(|e| grpc_err_internal_msg(&e))
+pub fn grpc_to_gender_type(value: &i32) -> Result<GenderType, Status> {
+    GenderType::try_from(value.clone()).map_err(|e| grpc_err_internal_msg(&e))
 }
 
-pub fn svc_to_grpc_gender_type(value: i32) -> Result<GrpcGenderType, ApiError> {
-    GrpcGenderType::try_from(value)
+pub fn svc_to_grpc_gender_type(value: &i32) -> Result<GrpcGenderType, ApiError> {
+    GrpcGenderType::try_from(value.clone())
         .map_err(|_| svc_err_internal_msg(&format!("非法 gender_type: {}", value)))
 }
 
-pub fn grpc_to_grpc_gender_type(value: i32) -> Result<GrpcGenderType, Status> {
-    GrpcGenderType::try_from(value)
+pub fn grpc_to_grpc_gender_type(value: &i32) -> Result<GrpcGenderType, Status> {
+    GrpcGenderType::try_from(value.clone())
         .map_err(|_| grpc_err_internal_msg(&format!("非法 gender_type: {}", value)))
 }
 
-pub fn svc_to_gender_type_opt(value: Option<i32>) -> Result<Option<GenderType>, ApiError> {
-    value.map(svc_to_gender_type).transpose()
+pub fn svc_to_gender_type_opt(value: &Option<i32>) -> Result<Option<GenderType>, ApiError> {
+    value.map(|v| svc_to_gender_type(&v)).transpose()
 }
 
-pub fn grpc_to_gender_type_opt(value: Option<i32>) -> Result<Option<GenderType>, Status> {
-    value.map(grpc_to_gender_type).transpose()
+pub fn grpc_to_gender_type_opt(value: &Option<i32>) -> Result<Option<GenderType>, Status> {
+    value.map(|v| grpc_to_gender_type(&v)).transpose()
 }
 
-pub fn svc_to_grpc_gender_type_opt(value: Option<i32>) -> Result<Option<GrpcGenderType>, ApiError> {
-    value.map(svc_to_grpc_gender_type).transpose()
+pub fn svc_to_grpc_gender_type_opt(
+    value: &Option<i32>,
+) -> Result<Option<GrpcGenderType>, ApiError> {
+    value.map(|v| svc_to_grpc_gender_type(&v)).transpose()
 }
 
-pub fn grpc_to_grpc_gender_type_opt(value: Option<i32>) -> Result<Option<GrpcGenderType>, Status> {
-    value.map(grpc_to_grpc_gender_type).transpose()
+pub fn grpc_to_grpc_gender_type_opt(value: &Option<i32>) -> Result<Option<GrpcGenderType>, Status> {
+    value.map(|v| grpc_to_grpc_gender_type(&v)).transpose()
 }

@@ -10,7 +10,7 @@ pub fn grpc_to_operator_context(
     let payload = payload
         .clone()
         .ok_or_else(|| grpc_err_internal_msg("缺少 operator_context"))?;
-    let operator_type = grpc_to_operator_type(payload.r#type)?;
+    let operator_type = grpc_to_operator_type(&payload.r#type)?;
     let user_id = grpc_parse_uuid(&payload.user_id)?;
     let merchant_id = grpc_parse_uuid(&payload.merchant_id)?;
     Ok(OperatorContext {

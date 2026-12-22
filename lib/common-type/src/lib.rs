@@ -44,13 +44,43 @@ pub use model::{
 };
 pub use r#enum::{
     common_enum::{
-        audit_status::AuditStatus, entity_status::*, gender_type::*, generation_status::*,
-        operator_type::*, order_type::*,
+        audit_status::AuditStatus,
+        entity_status::EntityStatus,
+        gender_type::{
+            grpc_to_gender_type, grpc_to_gender_type_opt, grpc_to_grpc_gender_type,
+            grpc_to_grpc_gender_type_opt, svc_to_gender_type, svc_to_gender_type_opt,
+            svc_to_grpc_gender_type, svc_to_grpc_gender_type_opt, GenderType,
+        },
+        generation_status::{
+            grpc_to_generation_status, grpc_to_grpc_generation_status, svc_to_generation_status,
+            svc_to_grpc_generation_status, GenerationStatus,
+        },
+        operator_type::{
+            grpc_to_grpc_operator_type, grpc_to_operator_type, svc_to_grpc_operator_type,
+            svc_to_operator_type, OperatorType,
+        },
+        order_type::OrderType,
     },
-    geo_enum::map_provider::*,
+    geo_enum::map_provider::{
+        grpc_to_grpc_map_provider, grpc_to_map_provider, svc_to_grpc_map_provider,
+        svc_to_map_provider, MapProvider,
+    },
     workflow_enum::{
-        approval_action_status::ApprovalActionStatus, approval_status::*,
-        assignee_type::AssigneeType, instance_status::*, task_action::*, task_status::TaskStatus,
+        approval_action_status::ApprovalActionStatus,
+        approval_status::{
+            grpc_to_approval_status, grpc_to_grpc_approval_status, svc_to_approval_status,
+            svc_to_grpc_approval_status, ApprovalStatus,
+        },
+        assignee_type::AssigneeType,
+        instance_status::{
+            grpc_to_grpc_instance_status, grpc_to_instance_status, svc_to_grpc_instance_status,
+            svc_to_instance_status, InstanceStatus,
+        },
+        task_action::{
+            grpc_to_grpc_task_action, grpc_to_task_action, svc_to_grpc_task_action,
+            svc_to_task_action, TaskAction,
+        },
+        task_status::TaskStatus,
     },
 };
 pub use snapshot::{

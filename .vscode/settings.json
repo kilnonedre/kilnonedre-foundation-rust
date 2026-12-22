@@ -3,6 +3,7 @@
         "actix",
         "chrono",
         "kilnonedre",
+        "rdkafka",
         "reqwest",
         "RUSTFS",
         "serde",

@@ -79,20 +79,20 @@ impl TryFrom<i32> for GenerationStatus {
     }
 }
 
-pub fn svc_to_generation_status(value: i32) -> Result<GenerationStatus, ApiError> {
-    GenerationStatus::try_from(value).map_err(|e| svc_err_internal_msg(&e))
+pub fn svc_to_generation_status(value: &i32) -> Result<GenerationStatus, ApiError> {
+    GenerationStatus::try_from(value.clone()).map_err(|e| svc_err_internal_msg(&e))
 }
 
-pub fn grpc_to_generation_status(value: i32) -> Result<GenerationStatus, Status> {
-    GenerationStatus::try_from(value).map_err(|e| grpc_err_internal_msg(&e))
+pub fn grpc_to_generation_status(value: &i32) -> Result<GenerationStatus, Status> {
+    GenerationStatus::try_from(value.clone()).map_err(|e| grpc_err_internal_msg(&e))
 }
 
-pub fn svc_to_grpc_generation_status(value: i32) -> Result<GrpcGenerationStatus, ApiError> {
-    GrpcGenerationStatus::try_from(value)
+pub fn svc_to_grpc_generation_status(value: &i32) -> Result<GrpcGenerationStatus, ApiError> {
+    GrpcGenerationStatus::try_from(value.clone())
         .map_err(|_| svc_err_internal_msg(&format!("非法 generation_status: {value}")))
 }
 
-pub fn grpc_to_grpc_generation_status(value: i32) -> Result<GrpcGenerationStatus, Status> {
-    GrpcGenerationStatus::try_from(value)
+pub fn grpc_to_grpc_generation_status(value: &i32) -> Result<GrpcGenerationStatus, Status> {
+    GrpcGenerationStatus::try_from(value.clone())
         .map_err(|_| grpc_err_internal_msg(&format!("非法 generation_status: {value}")))
 }

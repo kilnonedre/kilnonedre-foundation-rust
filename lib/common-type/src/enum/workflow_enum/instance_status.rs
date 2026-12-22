@@ -98,20 +98,20 @@ impl TryFrom<i32> for InstanceStatus {
     }
 }
 
-pub fn svc_to_instance_status(value: i32) -> Result<InstanceStatus, ApiError> {
-    InstanceStatus::try_from(value).map_err(|e| svc_err_internal_msg(&e))
+pub fn svc_to_instance_status(value: &i32) -> Result<InstanceStatus, ApiError> {
+    InstanceStatus::try_from(value.clone()).map_err(|e| svc_err_internal_msg(&e))
 }
 
-pub fn grpc_to_instance_status(value: i32) -> Result<InstanceStatus, Status> {
-    InstanceStatus::try_from(value).map_err(|e| grpc_err_internal_msg(&e))
+pub fn grpc_to_instance_status(value: &i32) -> Result<InstanceStatus, Status> {
+    InstanceStatus::try_from(value.clone()).map_err(|e| grpc_err_internal_msg(&e))
 }
 
-pub fn svc_to_grpc_instance_status(value: i32) -> Result<GrpcWorkflowInstanceStatus, ApiError> {
-    GrpcWorkflowInstanceStatus::try_from(value)
+pub fn svc_to_grpc_instance_status(value: &i32) -> Result<GrpcWorkflowInstanceStatus, ApiError> {
+    GrpcWorkflowInstanceStatus::try_from(value.clone())
         .map_err(|_| svc_err_internal_msg(&format!("非法 instance_status: {}", value)))
 }
 
-pub fn grpc_to_grpc_instance_status(value: i32) -> Result<GrpcWorkflowInstanceStatus, Status> {
-    GrpcWorkflowInstanceStatus::try_from(value)
+pub fn grpc_to_grpc_instance_status(value: &i32) -> Result<GrpcWorkflowInstanceStatus, Status> {
+    GrpcWorkflowInstanceStatus::try_from(value.clone())
         .map_err(|_| grpc_err_internal_msg(&format!("非法 instance_status: {}", value)))
 }

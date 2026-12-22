@@ -87,20 +87,20 @@ impl TryFrom<i32> for ApprovalStatus {
     }
 }
 
-pub fn svc_to_approval_status(value: i32) -> Result<ApprovalStatus, ApiError> {
-    ApprovalStatus::try_from(value).map_err(|e| svc_err_internal_msg(&e))
+pub fn svc_to_approval_status(value: &i32) -> Result<ApprovalStatus, ApiError> {
+    ApprovalStatus::try_from(value.clone()).map_err(|e| svc_err_internal_msg(&e))
 }
 
-pub fn grpc_to_approval_status(value: i32) -> Result<ApprovalStatus, Status> {
-    ApprovalStatus::try_from(value).map_err(|e| grpc_err_internal_msg(&e))
+pub fn grpc_to_approval_status(value: &i32) -> Result<ApprovalStatus, Status> {
+    ApprovalStatus::try_from(value.clone()).map_err(|e| grpc_err_internal_msg(&e))
 }
 
-pub fn svc_to_grpc_approval_status(value: i32) -> Result<GrpcApprovalStatus, ApiError> {
-    GrpcApprovalStatus::try_from(value)
+pub fn svc_to_grpc_approval_status(value: &i32) -> Result<GrpcApprovalStatus, ApiError> {
+    GrpcApprovalStatus::try_from(value.clone())
         .map_err(|_| svc_err_internal_msg(&format!("非法 approval_status: {}", value)))
 }
 
-pub fn grpc_to_grpc_approval_status(value: i32) -> Result<GrpcApprovalStatus, Status> {
-    GrpcApprovalStatus::try_from(value)
+pub fn grpc_to_grpc_approval_status(value: &i32) -> Result<GrpcApprovalStatus, Status> {
+    GrpcApprovalStatus::try_from(value.clone())
         .map_err(|_| grpc_err_internal_msg(&format!("非法 approval_status: {}", value)))
 }

@@ -80,20 +80,20 @@ impl TryFrom<i32> for OperatorType {
     }
 }
 
-pub fn svc_to_operator_type(value: i32) -> Result<OperatorType, ApiError> {
-    OperatorType::try_from(value).map_err(|e| svc_err_internal_msg(&e))
+pub fn svc_to_operator_type(value: &i32) -> Result<OperatorType, ApiError> {
+    OperatorType::try_from(value.clone()).map_err(|e| svc_err_internal_msg(&e))
 }
 
-pub fn grpc_to_operator_type(value: i32) -> Result<OperatorType, Status> {
-    OperatorType::try_from(value).map_err(|e| grpc_err_internal_msg(&e))
+pub fn grpc_to_operator_type(value: &i32) -> Result<OperatorType, Status> {
+    OperatorType::try_from(value.clone()).map_err(|e| grpc_err_internal_msg(&e))
 }
 
-pub fn svc_to_grpc_operator_type(value: i32) -> Result<GrpcOperatorType, ApiError> {
-    GrpcOperatorType::try_from(value)
+pub fn svc_to_grpc_operator_type(value: &i32) -> Result<GrpcOperatorType, ApiError> {
+    GrpcOperatorType::try_from(value.clone())
         .map_err(|_| svc_err_internal_msg(&format!("非法 operator_type: {}", value)))
 }
 
-pub fn grpc_to_grpc_operator_type(value: i32) -> Result<GrpcOperatorType, Status> {
-    GrpcOperatorType::try_from(value)
+pub fn grpc_to_grpc_operator_type(value: &i32) -> Result<GrpcOperatorType, Status> {
+    GrpcOperatorType::try_from(value.clone())
         .map_err(|_| grpc_err_internal_msg(&format!("非法 operator_type: {}", value)))
 }
