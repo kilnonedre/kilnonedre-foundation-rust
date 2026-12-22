@@ -81,20 +81,20 @@ impl TryFrom<i32> for GenderType {
 }
 
 pub fn svc_to_gender_type(value: &i32) -> Result<GenderType, ApiError> {
-    GenderType::try_from(value.clone()).map_err(|e| svc_err_internal_msg(&e))
+    GenderType::try_from(*value).map_err(|e| svc_err_internal_msg(&e))
 }
 
 pub fn grpc_to_gender_type(value: &i32) -> Result<GenderType, Status> {
-    GenderType::try_from(value.clone()).map_err(|e| grpc_err_internal_msg(&e))
+    GenderType::try_from(*value).map_err(|e| grpc_err_internal_msg(&e))
 }
 
 pub fn svc_to_grpc_gender_type(value: &i32) -> Result<GrpcGenderType, ApiError> {
-    GrpcGenderType::try_from(value.clone())
+    GrpcGenderType::try_from(*value)
         .map_err(|_| svc_err_internal_msg(&format!("非法 gender_type: {}", value)))
 }
 
 pub fn grpc_to_grpc_gender_type(value: &i32) -> Result<GrpcGenderType, Status> {
-    GrpcGenderType::try_from(value.clone())
+    GrpcGenderType::try_from(*value)
         .map_err(|_| grpc_err_internal_msg(&format!("非法 gender_type: {}", value)))
 }
 

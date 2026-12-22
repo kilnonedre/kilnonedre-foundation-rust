@@ -74,19 +74,19 @@ impl TryFrom<i32> for MapProvider {
 }
 
 pub fn svc_to_map_provider(value: &i32) -> Result<MapProvider, ApiError> {
-    MapProvider::try_from(value.clone()).map_err(|e| svc_err_internal_msg(&e))
+    MapProvider::try_from(*value).map_err(|e| svc_err_internal_msg(&e))
 }
 
 pub fn grpc_to_map_provider(value: &i32) -> Result<MapProvider, Status> {
-    MapProvider::try_from(value.clone()).map_err(|e| grpc_err_internal_msg(&e))
+    MapProvider::try_from(*value).map_err(|e| grpc_err_internal_msg(&e))
 }
 
 pub fn svc_to_grpc_map_provider(value: &i32) -> Result<GrpcMapProvider, ApiError> {
-    GrpcMapProvider::try_from(value.clone())
+    GrpcMapProvider::try_from(*value)
         .map_err(|_| svc_err_internal_msg(&format!("非法 map_provider: {}", value)))
 }
 
 pub fn grpc_to_grpc_map_provider(value: &i32) -> Result<GrpcMapProvider, Status> {
-    GrpcMapProvider::try_from(value.clone())
+    GrpcMapProvider::try_from(*value)
         .map_err(|_| grpc_err_internal_msg(&format!("非法 map_provider: {}", value)))
 }
